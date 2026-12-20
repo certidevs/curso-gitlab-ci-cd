@@ -1,0 +1,8 @@
+include:
+  - project: brujula/plantillas
+    ref: "1.0.0"
+    file: "/ci/python.yml"
+
+equipo-estilo:
+  script:
+    - ruff check catalogo/

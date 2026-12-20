@@ -1,0 +1,4 @@
+include:
+  - project: brujula/plantillas
+    ref: "1.0.0"
+    file: "/ci/python.yml"
