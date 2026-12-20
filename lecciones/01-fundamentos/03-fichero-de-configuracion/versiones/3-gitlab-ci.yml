@@ -1,0 +1,7 @@
+pruebas:
+  image: python:3.14-slim
+  before_script:
+    - pip install --disable-pip-version-check --quiet -r requirements-dev.txt
+  script:
+    - echo "Resultado: correcto"
+    - python -m pytest
