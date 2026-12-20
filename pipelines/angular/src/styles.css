@@ -1,0 +1,10 @@
+html {
+  min-height: 100%;
+  background: #f3f6f5;
+  font-family: system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+  color: #24332f;
+}

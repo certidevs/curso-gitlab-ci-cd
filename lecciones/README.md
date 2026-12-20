@@ -28,6 +28,7 @@ Cada carpeta tiene los ficheros de una lección. Si la lección cambia un ficher
 
 ## 9. Pipelines por stack y pruebas de navegador
 - [Pipeline de una API con FastAPI y PostgreSQL](09-recetas/01-receta-fastapi)
+- [Pipeline de una aplicación Angular](09-recetas/03-receta-angular)
 
 ## 10. GitLab, GitHub y Jenkins: comparar, migrar y convivir
 
