@@ -1,0 +1,11 @@
+stages:
+  - comprobar
+
+trabajo:
+  stage: comprobar
+  image: alpine:3
+  parallel: 10
+  script:
+    - echo "Empieza la copia $CI_NODE_INDEX de $CI_NODE_TOTAL"
+    - sleep 30
+    - echo "Termina la copia $CI_NODE_INDEX"

@@ -13,6 +13,7 @@ Cada carpeta tiene los ficheros de una lección. Si la lección cambia un ficher
 
 ## 4. Ejecutores
 - [Tipos de ejecutor y cómo se asignan los trabajos](04-ejecutores/01-ejecutores)
+- [Escalado y coste](04-ejecutores/04-escalado)
 
 ## 5. Variables, entradas y secretos
 
