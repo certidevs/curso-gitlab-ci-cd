@@ -21,7 +21,8 @@ RUBY
 api() { curl -sS -H "PRIVATE-TOKEN: $TOKEN" "$@"; }
 campo() { sed -n "s/.*\"$1\":\"\{0,1\}\([^\",}]*\).*/\1/p" | head -1; }
 
-api -X PUT "$URL/api/v4/application/settings" -d signup_enabled=false -d auto_devops_enabled=false \
+api -X PUT "$URL/api/v4/application/settings" -d signup_enabled=false -d 'import_sources[]=git' -d 'import_sources[]=github' \
+  -d allow_local_requests_from_web_hooks_and_services=true -d auto_devops_enabled=false \
   --data-urlencode 'default_branch_name=main' >/dev/null
 
 persona() {
