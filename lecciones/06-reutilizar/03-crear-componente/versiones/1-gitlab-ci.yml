@@ -1,0 +1,10 @@
+stages:
+  - test
+
+include:
+  - component: $CI_SERVER_FQDN/$CI_PROJECT_PATH/pruebas@$CI_COMMIT_SHA
+    inputs:
+      test-path: tests/test_component.py
+      job-prefix: propio-
+      stage: test
+      python-image: python:3.14-slim

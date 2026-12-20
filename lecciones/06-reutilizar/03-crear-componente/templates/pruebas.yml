@@ -1,0 +1,32 @@
+spec:
+  component:
+    - version
+  description: >-
+    Ejecuta las pruebas Python indicadas en el proyecto que incluye el componente.
+  inputs:
+    test-path:
+      type: string
+      description: Ruta del fichero de pruebas dentro del proyecto consumidor.
+    job-prefix:
+      type: string
+      description: Prefijo para distinguir el trabajo de otros del consumidor.
+      default: componente-
+    stage:
+      type: string
+      description: Etapa que debe existir en el proyecto consumidor.
+      default: test
+    python-image:
+      type: string
+      description: Imagen de Python para ejecutar las pruebas.
+      default: python:3.14-slim
+---
+"$[[ inputs.job-prefix ]]pruebas-python":
+  stage: $[[ inputs.stage ]]
+  image: $[[ inputs.python-image ]]
+  before_script:
+    - >-
+      pip install --quiet --root-user-action=ignore --disable-pip-version-check
+      -r requirements-dev.txt
+  script:
+    - python -m pytest -q "$[[ inputs.test-path ]]"
+    - echo "Componente $[[ component.version ]]"
