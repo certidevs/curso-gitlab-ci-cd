@@ -24,6 +24,7 @@ Cada carpeta tiene los ficheros de una lección. Si la lección cambia un ficher
 ## 8. GitLab desde la terminal con glab
 
 ## 9. Pipelines por stack y pruebas de navegador
+- [Pipeline de una API con FastAPI y PostgreSQL](09-recetas/01-receta-fastapi)
 
 ## 10. GitLab, GitHub y Jenkins: comparar, migrar y convivir
 
