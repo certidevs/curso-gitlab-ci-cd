@@ -1,0 +1,83 @@
+name: gitlab-lab
+
+services:
+  gitlab:
+    image: gitlab/gitlab-ce:19.7.0-ce.0
+    container_name: gitlab
+    hostname: gitlab.localtest.me
+    restart: unless-stopped
+    shm_size: 256m
+    environment:
+      GITLAB_ROOT_PASSWORD: ${GITLAB_ROOT_PASSWORD:?copia .env.example en .env}
+      GITLAB_OMNIBUS_CONFIG: |
+        external_url "http://gitlab.localtest.me:8929"
+        registry_external_url "http://gitlab.localtest.me:5050"
+        gitlab_rails["gitlab_shell_ssh_port"] = 2224
+        gitlab_rails["usage_ping_enabled"] = false
+        puma["worker_processes"] = 0
+        sidekiq["concurrency"] = 8
+        prometheus_monitoring["enable"] = false
+        gitlab_kas["enable"] = false
+    ports:
+      - "127.0.0.1:8929:8929"
+      - "127.0.0.1:5050:5050"
+      - "127.0.0.1:2224:22"
+    volumes:
+      - gitlab-config:/etc/gitlab
+      - gitlab-logs:/var/log/gitlab
+      - gitlab-data:/var/opt/gitlab
+    networks: [lab]
+
+  runner:
+    image: gitlab/gitlab-runner:alpine-v19.7.0
+    container_name: gitlab-runner
+    restart: unless-stopped
+    depends_on: [gitlab]
+    volumes:
+      - runner-config:/etc/gitlab-runner
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks: [lab]
+
+  # Dos servidores con Docker y acceso por SSH: aquí se despliega de verdad
+  servidor-pruebas:
+    build: servidor
+    image: gitlab-lab-servidor
+    container_name: servidor-pruebas
+    hostname: servidor-pruebas
+    restart: unless-stopped
+    privileged: true
+    ports:
+      - "127.0.0.1:8081:80"
+    volumes:
+      - pruebas-docker:/var/lib/docker
+      - servidores-ssh:/etc/ssh/lab
+    networks: [lab]
+
+  servidor-produccion:
+    image: gitlab-lab-servidor
+    container_name: servidor-produccion
+    hostname: servidor-produccion
+    restart: unless-stopped
+    privileged: true
+    depends_on: [servidor-pruebas]
+    ports:
+      - "127.0.0.1:8082:80"
+    volumes:
+      - produccion-docker:/var/lib/docker
+      - servidores-ssh:/etc/ssh/lab
+    networks: [lab]
+
+networks:
+  lab:
+    name: gitlab-lab
+
+volumes:
+  gitlab-config:
+  gitlab-logs:
+  gitlab-data:
+  runner-config:
+  pruebas-docker:
+  produccion-docker:
+  servidores-ssh:
+  dind-config:
+    name: gitlab-lab-dind

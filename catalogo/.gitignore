@@ -1,0 +1,8 @@
+__pycache__/
+.venv/
+.cache/
+.pytest_cache/
+.ruff_cache/
+informe.xml
+cobertura.xml
+.coverage
