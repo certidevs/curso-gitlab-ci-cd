@@ -1,0 +1,10 @@
+stages:
+  - verify
+
+include:
+  - component: $CI_SERVER_FQDN/brujula/componentes-ejemplo/pruebas-python@1.0.0
+    inputs:
+      test-file: tests/test_precios.py
+      job-prefix: catalogo-
+      stage: verify
+      python-image: python:3.14-slim

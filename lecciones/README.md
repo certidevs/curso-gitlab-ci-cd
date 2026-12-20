@@ -17,6 +17,7 @@ Cada carpeta tiene los ficheros de una lección. Si la lección cambia un ficher
 
 ## 6. Componentes y plantillas
 - [Incluir y extender configuración](06-reutilizar/01-inclusiones)
+- [Componentes de CI/CD y su catálogo](06-reutilizar/02-componentes)
 
 ## 7. Entornos, despliegue y seguridad
 

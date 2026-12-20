@@ -1,0 +1,26 @@
+spec:
+  description: Ejecuta un fichero de pruebas Python en el proyecto que lo incluye.
+  inputs:
+    test-file:
+      type: string
+      description: Ruta relativa al fichero de pruebas del proyecto consumidor.
+    job-prefix:
+      type: string
+      description: Prefijo para evitar colisiones con otros trabajos.
+      default: componente-
+    stage:
+      type: string
+      description: Etapa ya declarada en el pipeline consumidor.
+      default: test
+    python-image:
+      type: string
+      description: Imagen de Python que se usará en el trabajo.
+      default: python:3.14-slim
+---
+"$[[ inputs.job-prefix ]]pruebas-python":
+  stage: $[[ inputs.stage ]]
+  image: $[[ inputs.python-image ]]
+  before_script:
+    - pip install --quiet --root-user-action=ignore -r requirements-dev.txt
+  script:
+    - python -m pytest -q "$[[ inputs.test-file ]]"
