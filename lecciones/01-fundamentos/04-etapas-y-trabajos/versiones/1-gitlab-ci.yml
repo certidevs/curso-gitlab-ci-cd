@@ -1,0 +1,35 @@
+default:
+  image: python:3.14-slim
+
+stages:
+  - test
+  - build
+  - verify
+
+estilo:
+  stage: test
+  script:
+    - pip install --disable-pip-version-check --quiet -r requirements-dev.txt
+    - ruff check
+
+pruebas:
+  stage: test
+  script:
+    - pip install --disable-pip-version-check --quiet -r requirements-dev.txt
+    - python -m pytest
+
+paquete:
+  stage: build
+  script:
+    - tar -czf catalogo.tar.gz catalogo requirements.txt
+    - ls -lh catalogo.tar.gz
+  artifacts:
+    paths:
+      - catalogo.tar.gz
+    expire_in: 1 week
+
+comprobar-paquete:
+  stage: verify
+  script:
+    - tar -tzf catalogo.tar.gz > contenido.txt
+    - grep -Fx "catalogo/templates/portada.html" contenido.txt

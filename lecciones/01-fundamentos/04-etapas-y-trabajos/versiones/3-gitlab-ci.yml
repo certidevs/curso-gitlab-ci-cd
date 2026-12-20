@@ -1,0 +1,24 @@
+stages:
+  - test
+  - build
+
+revision-opcional:
+  stage: test
+  image: alpine:3.23
+  allow_failure: true
+  script:
+    - exit 1
+
+revision-selectiva:
+  stage: test
+  image: alpine:3.23
+  allow_failure:
+    exit_codes: 137
+  script:
+    - exit 137
+
+catalogo-comprobado:
+  stage: build
+  image: alpine:3.23
+  script:
+    - test -s catalogo/productos.json

@@ -5,6 +5,7 @@ Cada carpeta tiene los ficheros de una lección. Si la lección cambia un ficher
 ## 1. Qué es GitLab CI/CD y primer pipeline
 - [Qué es GitLab CI/CD y cómo se ejecuta un pipeline](01-fundamentos/01-introduccion)
 - [El fichero de configuración del pipeline](01-fundamentos/03-fichero-de-configuracion)
+- [Etapas y trabajos](01-fundamentos/04-etapas-y-trabajos)
 - [Tu primer pipeline completo: de la configuración al registro](01-fundamentos/05-primer-pipeline)
 
 ## 2. Controlar la ejecución

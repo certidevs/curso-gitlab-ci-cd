@@ -1,0 +1,16 @@
+stages:
+  - preparar
+  - comprobar
+
+crear-informe:
+  stage: preparar
+  image: alpine:3.23
+  script:
+    - printf "catálogo listo\n" > informe.txt
+    - ls -l informe.txt
+
+leer-informe:
+  stage: comprobar
+  image: alpine:3.23
+  script:
+    - cat informe.txt
