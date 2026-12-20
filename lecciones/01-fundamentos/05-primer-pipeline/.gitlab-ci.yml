@@ -1,0 +1,24 @@
+default:
+  image: python:3.14-slim
+
+stages:
+  - test
+  - build
+
+estilo:
+  stage: test
+  script:
+    - pip install --quiet ruff
+    - ruff check
+
+pruebas:
+  stage: test
+  script:
+    - pip install --quiet -r requirements-dev.txt
+    - python -m pytest
+
+paquete:
+  stage: build
+  script:
+    - tar -czf catalogo.tar.gz catalogo requirements.txt
+    - ls -lh catalogo.tar.gz

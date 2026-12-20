@@ -9,6 +9,7 @@ Código, laboratorio y prácticas del curso [GitLab CI/CD](https://certidevs.com
 | [`entorno/`](entorno) | El laboratorio: GitLab, runner, registro y los servidores de pruebas y producción |
 | [`catalogo/`](catalogo) | La aplicación del curso, una tienda de montaña en Python, sin pipeline. Es el punto de partida |
 | [`catalogo-completo/`](catalogo-completo) | La misma aplicación con el pipeline terminado: pruebas, análisis, imagen y despliegue en dos entornos |
+| [`lecciones/`](lecciones) | Los ficheros de cada lección, como quedan al final y paso a paso. Crece a medida que se renueva el curso |
 
 ## Montar el laboratorio
 
