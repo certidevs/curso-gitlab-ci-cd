@@ -1,0 +1,6 @@
+include:
+  - local: /ci/anclas.yml
+
+pruebas:
+  image: python:3.14-slim
+  script: *comandos

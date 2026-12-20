@@ -1,0 +1,7 @@
+validacion-compartida:
+  stage: test
+  image: python:3.14-slim
+  before_script:
+    - pip install --quiet -r requirements-dev.txt
+  script:
+    - python -m pytest -q tests/test_precios.py

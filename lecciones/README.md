@@ -3,6 +3,7 @@
 Cada carpeta tiene los ficheros de una lección. Si la lección cambia un fichero por el camino, `versiones/` guarda los pasos en orden y el fichero principal es el último.
 
 ## 1. Qué es GitLab CI/CD y primer pipeline
+- [Qué es GitLab CI/CD y cómo se ejecuta un pipeline](01-fundamentos/01-introduccion)
 - [Tu primer pipeline completo: de la configuración al registro](01-fundamentos/05-primer-pipeline)
 
 ## 2. Controlar la ejecución
@@ -10,10 +11,12 @@ Cada carpeta tiene los ficheros de una lección. Si la lección cambia un ficher
 ## 3. Artefactos y caché
 
 ## 4. Ejecutores
+- [Tipos de ejecutor y cómo se asignan los trabajos](04-ejecutores/01-ejecutores)
 
 ## 5. Variables, entradas y secretos
 
 ## 6. Componentes y plantillas
+- [Incluir y extender configuración](06-reutilizar/01-inclusiones)
 
 ## 7. Entornos, despliegue y seguridad
 

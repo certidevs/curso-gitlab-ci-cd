@@ -1,0 +1,4 @@
+include:
+  - project: root/ci-privado-m6
+    ref: main
+    file: /ci/privado.yml

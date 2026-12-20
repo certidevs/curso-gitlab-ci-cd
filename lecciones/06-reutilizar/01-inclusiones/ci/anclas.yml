@@ -1,0 +1,3 @@
+.comandos:
+  script: &comandos
+    - python -m pytest -q

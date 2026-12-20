@@ -1,0 +1,17 @@
+default:
+  image: python:3.14-slim
+
+stages:
+  - test
+
+sin_etiquetas:
+  stage: test
+  script:
+    - python --version
+
+con_etiqueta:
+  stage: test
+  tags:
+    - brujula-no-configurada
+  script:
+    - python --version
