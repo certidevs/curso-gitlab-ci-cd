@@ -25,10 +25,6 @@ Cada carpeta tiene los ficheros de una lección. Si la lección cambia un ficher
 - [Escalado y coste](04-ejecutores/04-escalado)
 
 ## 5. Variables, entradas y secretos
-- [Variables de CI/CD y su precedencia](05-variables/01-variables)
-- [Entradas del pipeline](05-variables/02-entradas)
-- [Secretos: el gestor propio y los externos](05-variables/03-secretos)
-- [Proteger las credenciales de un despliegue](05-variables/04-configurar-secretos)
 
 ## 6. Componentes y plantillas
 - [Incluir y extender configuración](06-reutilizar/01-inclusiones)
