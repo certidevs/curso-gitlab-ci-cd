@@ -1,4 +1,11 @@
 include:
   - project: brujula/plantillas
-    ref: "1.1.0"
+    ref: "1.0.0"
     file: "/ci/python.yml"
+    inputs:
+      python-image: python:3.13-slim
+
+pruebas:
+  script:
+    - python -m pytest --junitxml=informe.xml --cov=catalogo --cov-report=term
+  coverage: '/TOTAL.*\s(\d+(?:\.\d+)?%)/'

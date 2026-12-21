@@ -1,0 +1,22 @@
+spec:
+  inputs:
+    test-file:
+      description: Fichero de pruebas que ejecuta el trabajo
+    job-prefix:
+      description: Prefijo del nombre del trabajo, para no repetirlo si se incluye dos veces
+      default: componente-
+    stage:
+      default: test
+    python-image:
+      default: python:3.14-slim
+---
+"$[[ inputs.job-prefix ]]pruebas-python":
+  stage: $[[ inputs.stage ]]
+  image: $[[ inputs.python-image ]]
+  variables:
+    PIP_DISABLE_PIP_VERSION_CHECK: "1"
+    PIP_ROOT_USER_ACTION: ignore
+  before_script:
+    - pip install --quiet -r requirements-dev.txt
+  script:
+    - python -m pytest -q "$[[ inputs.test-file ]]"

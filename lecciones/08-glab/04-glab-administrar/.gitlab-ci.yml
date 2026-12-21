@@ -1,0 +1,12 @@
+comprobar:
+  image: alpine:3.23
+  script:
+    - echo "El token vale $BRUJULA_TOKEN"
+    - test -f "$CERTIFICADO" && echo "CERTIFICADO llega como fichero" || echo "CERTIFICADO no llega"
+    - echo "APP_URL vale ${APP_URL:-sin definir}"
+
+comprobar-pruebas:
+  image: alpine:3.23
+  environment: pruebas
+  script:
+    - echo "APP_URL vale ${APP_URL:-sin definir}"

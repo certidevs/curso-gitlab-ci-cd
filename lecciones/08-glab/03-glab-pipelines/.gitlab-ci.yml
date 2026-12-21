@@ -1,0 +1,33 @@
+spec:
+  inputs:
+    entorno:
+      description: Entorno para el que se lanza el pipeline
+      options: [pruebas, produccion]
+      default: pruebas
+---
+stages: [test, build, deploy]
+
+pruebas:
+  stage: test
+  image: python:3.14-slim
+  script:
+    - python -m pip install --quiet -r requirements-dev.txt
+    - python -m pytest
+
+paquete:
+  stage: build
+  image: alpine:3.23
+  script:
+    - mkdir -p dist
+    - tar -czf dist/catalogo.tar.gz catalogo
+  artifacts:
+    paths:
+      - dist/catalogo.tar.gz
+    expire_in: 1 week
+
+publicar:
+  stage: deploy
+  image: alpine:3.23
+  script:
+    - echo "Publicando para $[[ inputs.entorno ]]"
+  when: manual

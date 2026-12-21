@@ -1,51 +1,52 @@
 spec:
   inputs:
     python-image:
-      type: string
-      description: Imagen de Python para los trabajos.
+      description: Imagen de Python de los trabajos de estilo y pruebas.
       default: python:3.14-slim
-    test-file:
-      type: string
-      description: Fichero de pruebas del proyecto consumidor.
-      default: tests/test_precios.py
-    job-prefix:
-      type: string
-      description: Prefijo que evita colisiones entre trabajos.
-      default: equipo-
-    stage:
-      type: string
-      description: Etapa en la que se ejecutan los trabajos.
-      default: test
     lint-path:
-      type: string
-      description: Ruta que comprueba Ruff.
+      description: Carpeta que revisa Ruff.
       default: .
 ---
+stages: [test, build]
+
 .python:
-  image: "$[[ inputs.python-image ]]"
-  stage: $[[ inputs.stage ]]
-  interruptible: true
+  image: $[[ inputs.python-image ]]
   variables:
-    PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+    PIP_CACHE_DIR: $CI_PROJECT_DIR/.cache/pip
   cache:
     key:
       files: [requirements-dev.txt]
     paths: [.cache/pip]
   before_script:
-    - >-
-      pip install --quiet --root-user-action=ignore --disable-pip-version-check
-      -r requirements-dev.txt
+    - pip install --quiet -r requirements-dev.txt
 
-"$[[ inputs.job-prefix ]]estilo":
+estilo:
   extends: .python
+  stage: test
   script:
-    - ruff check "$[[ inputs.lint-path ]]"
+    - ruff check $[[ inputs.lint-path ]]
 
-"$[[ inputs.job-prefix ]]pruebas":
+pruebas:
   extends: .python
+  stage: test
   script:
-    - python -m pytest --junitxml=informe.xml "$[[ inputs.test-file ]]"
+    - python -m pytest --junitxml=informe.xml
   artifacts:
     when: always
     reports:
       junit: informe.xml
+
+imagen:
+  stage: build
+  image: docker:29-cli
+  services:
+    - docker:29-dind
+  variables:
+    DOCKER_TLS_CERTDIR: /certs
+  before_script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin
+  script:
+    - docker build --tag "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA" .
+    - docker push "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH

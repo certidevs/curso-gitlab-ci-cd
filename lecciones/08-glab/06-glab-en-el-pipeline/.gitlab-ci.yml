@@ -1,0 +1,42 @@
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_TAG
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+stages: [test, release]
+
+variables:
+  GLAB_ENABLE_CI_AUTOLOGIN: "true"
+
+pruebas:
+  stage: test
+  image: python:3.14-slim
+  script:
+    - python -m pip install --quiet -r requirements-dev.txt
+    - python -m pytest
+
+publicar:
+  stage: release
+  image: registry.gitlab.com/gitlab-org/cli:v1.140.0
+  rules:
+    - if: $CI_COMMIT_TAG
+  script:
+    - mkdir -p dist
+    - tar -czf "dist/catalogo-$CI_COMMIT_TAG.tar.gz" catalogo
+    - >-
+      glab release create "$CI_COMMIT_TAG"
+      "dist/catalogo-$CI_COMMIT_TAG.tar.gz#Paquete del catálogo"
+      --use-package-registry
+      --name "Catálogo $CI_COMMIT_TAG"
+      --notes "Versión $CI_COMMIT_TAG del catálogo"
+
+avisar:
+  stage: release
+  image: registry.gitlab.com/gitlab-org/cli:v1.140.0
+  variables:
+    GITLAB_TOKEN: $TOKEN_NOTAS
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  script:
+    - glab mr note create "$CI_MERGE_REQUEST_IID" --message "Las pruebas han pasado en $CI_COMMIT_SHORT_SHA. Pipeline $CI_PIPELINE_URL" --unique

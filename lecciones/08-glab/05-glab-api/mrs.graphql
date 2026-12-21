@@ -1,0 +1,7 @@
+query($ruta: ID!, $cantidad: Int!) {
+  project(fullPath: $ruta) {
+    mergeRequests(state: opened, first: $cantidad) {
+      nodes { iid title headPipeline { status } }
+    }
+  }
+}

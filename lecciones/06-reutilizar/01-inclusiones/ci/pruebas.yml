@@ -1,5 +1,0 @@
-validacion-compartida:
-  stage: test
-  image: python:3.14-slim
-  script:
-    - python -m pytest -q tests/test_precios.py

@@ -1,5 +1,0 @@
-solo-main:
-  stage: test
-  image: python:3.14-slim
-  script:
-    - python -c 'print("Incluido solo en main")'

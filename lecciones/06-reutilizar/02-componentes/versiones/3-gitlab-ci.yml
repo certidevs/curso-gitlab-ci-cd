@@ -1,0 +1,7 @@
+include:
+  - component: $CI_SERVER_FQDN/brujula/componentes-ejemplo/pruebas-python@1.0.0
+    inputs:
+      test-file: tests/test_precios.py
+  - component: $CI_SERVER_FQDN/brujula/componentes-ejemplo/pruebas-python@1.0.0
+    inputs:
+      test-file: tests/test_web.py

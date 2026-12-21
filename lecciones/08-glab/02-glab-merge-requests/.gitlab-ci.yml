@@ -1,0 +1,5 @@
+pruebas:
+  image: python:3.14-slim
+  script:
+    - python -m pip install --quiet -r requirements-dev.txt
+    - python -m pytest

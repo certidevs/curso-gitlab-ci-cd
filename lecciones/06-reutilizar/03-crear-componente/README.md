@@ -1,18 +1,8 @@
 # Componentes Python de Brújula
 
-El proyecto publica `pruebas`, definido en `templates/pruebas.yml`.
-Añade un trabajo que instala las dependencias y ejecuta las pruebas indicadas
-por el consumidor.
+El proyecto publica `pruebas`, que ejecuta las pruebas de Python del proyecto que lo incluye.
 
-## Entradas
+- `test-file` es obligatoria y señala el fichero de pruebas.
+- `job-prefix`, `stage` y `python-image` son opcionales.
 
-- `test-path` es obligatorio y señala el fichero de pruebas del consumidor.
-- `job-prefix` evita colisiones entre nombres de trabajos; por defecto, `componente-`.
-- `stage` selecciona una etapa ya declarada; por defecto, `test`.
-- `python-image` selecciona la imagen; por defecto, `python:3.14-slim`.
-
-## Uso
-
-En el `.gitlab-ci.yml` del consumidor, fija `include:component` en
-`$CI_SERVER_FQDN/brujula/componentes-python/pruebas@1.0.0` y pasa
-`test-path: tests/test_precios.py`.
+Se usa con `include:component` y una versión fija, por ejemplo `pruebas@1.0.0`.

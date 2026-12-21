@@ -1,0 +1,4 @@
+include:
+  - project: luis/ci-privado
+    ref: main
+    file: /ci/privado.yml

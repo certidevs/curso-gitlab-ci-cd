@@ -1,18 +1,17 @@
-stages:
-  - test
-
 .python:
-  image: python:3.14-slim
   stage: test
+  image: python:3.14-slim
+  variables:
+    PIP_DISABLE_PIP_VERSION_CHECK: "1"
+    PIP_ROOT_USER_ACTION: ignore
   before_script:
-    - pip install --quiet ruff
-    - python --version
-  script:
-    - python --version
+    - pip install --quiet -r requirements-dev.txt
 
 estilo:
   extends: .python
+  variables:
+    RUFF_OUTPUT_FORMAT: concise
   before_script:
-    - echo "Preparando estilo"
+    - ruff --version
   script:
     - ruff check

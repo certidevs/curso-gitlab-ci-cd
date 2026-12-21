@@ -1,6 +1,25 @@
 include:
-  - local: /ci/anclas.yml
+  - project: brujula/plantillas
+    ref: 1.0.0
+    file: /ci/python.yml
+  - local: /ci/estricto.yml
+    rules:
+      - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  - template: Jobs/SAST.gitlab-ci.yml
+  - remote: https://gitlab.com/gitlab-org/gitlab/-/raw/v19.7.0-ee/lib/gitlab/ci/templates/Jobs/Secret-Detection.gitlab-ci.yml
+    integrity: sha256-QUFPBExtG0oaCr/dyGo3j54JbWWzH7lrTENHyJ8Y+Xo=
+
+estilo:
+  extends: .python
+  variables:
+    RUFF_OUTPUT_FORMAT: concise
+  before_script:
+    - !reference [.python, before_script]
+    - ruff --version
+  script:
+    - ruff check
 
 pruebas:
-  image: python:3.14-slim
-  script: *comandos
+  extends: .python
+  script:
+    - python -m pytest -q

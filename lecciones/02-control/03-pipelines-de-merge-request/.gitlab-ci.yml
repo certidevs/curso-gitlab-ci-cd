@@ -1,0 +1,45 @@
+default:
+  image: python:3.14-slim
+
+workflow:
+  name: "$NOMBRE"
+  auto_cancel:
+    on_new_commit: interruptible
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      variables:
+        NOMBRE: "Merge request !$CI_MERGE_REQUEST_IID"
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS && $CI_PIPELINE_SOURCE == "push"
+      when: never
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+      variables:
+        NOMBRE: "Revisión nocturna"
+    - if: $CI_COMMIT_BRANCH
+      variables:
+        NOMBRE: "Rama $CI_COMMIT_BRANCH"
+
+estilo:
+  stage: test
+  interruptible: true
+  script:
+    - pip install --disable-pip-version-check --quiet ruff
+    - ruff check
+  rules:
+    - if: $CI_PIPELINE_SOURCE != "schedule"
+
+pruebas:
+  stage: test
+  interruptible: true
+  script:
+    - pip install --disable-pip-version-check --quiet -r requirements-dev.txt
+    - python -m pytest
+  rules:
+    - if: $CI_PIPELINE_SOURCE != "schedule"
+
+auditoria:
+  stage: test
+  script:
+    - pip install --disable-pip-version-check --quiet pip-audit
+    - pip-audit --requirement requirements.txt
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"

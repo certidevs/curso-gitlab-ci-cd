@@ -1,0 +1,4 @@
+cobertura:
+  extends: .python
+  script:
+    - python -m pytest --cov=catalogo --cov-fail-under=90

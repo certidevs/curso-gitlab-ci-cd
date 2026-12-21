@@ -1,38 +1,18 @@
-include:
-  - local: /ci/comunes.yml
-  - project: brujula/plantillas
-    ref: 1.0.0
-    file: /ci/pruebas.yml
-  - template: Jobs/Build.gitlab-ci.yml
-  - remote: https://gitlab.com/gitlab-org/gitlab/-/raw/v19.7.0-ee/lib/gitlab/ci/templates/Jobs/Code-Quality.gitlab-ci.yml
-    integrity: sha256-UD7yuvjQE+P1iSnuXvEA3gsnGcd+vlAN66e6EhQIyEE=
-  - local: /ci/solo-main.yml
-    rules:
-      - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-
-variables:
-  BUILD_DISABLED: "true"
-
-stages:
-  - test
-  - build
+.python:
+  stage: test
+  image: python:3.14-slim
+  variables:
+    PIP_DISABLE_PIP_VERSION_CHECK: "1"
+    PIP_ROOT_USER_ACTION: ignore
+  before_script:
+    - pip install --quiet -r requirements-dev.txt
 
 estilo:
   extends: .python
+  variables:
+    RUFF_OUTPUT_FORMAT: concise
   before_script:
     - !reference [.python, before_script]
-    - pip install --quiet ruff
-  variables:
-    PIP_DISABLE_PIP_VERSION_CHECK: "1"
+    - ruff --version
   script:
     - ruff check
-    - ruff format --check
-
-pruebas:
-  extends: .python
-  script:
-    - python -m pytest -q
-
-code_quality:
-  rules:
-    - when: never

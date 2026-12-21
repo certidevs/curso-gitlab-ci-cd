@@ -1,0 +1,18 @@
+default:
+  image: python:3.14-slim
+
+generar:
+  stage: build
+  script:
+    - python ci/generar.py > hijo.yml
+  artifacts:
+    paths:
+      - hijo.yml
+
+pruebas:
+  stage: test
+  trigger:
+    include:
+      - artifact: hijo.yml
+        job: generar
+    strategy: mirror

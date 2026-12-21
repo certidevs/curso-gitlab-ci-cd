@@ -1,101 +1,57 @@
 workflow:
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-    - if: '$CI_COMMIT_BRANCH == "migracion"'
-    - when: never
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
 
 stages: [test, build, deploy]
 
-variables:
-  IMAGEN: "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
-  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
-
-.python:
-  image: python:3.14-slim
-  stage: test
-  interruptible: true
-  cache:
-    key:
-      files: [requirements-dev.txt]
-    paths: [.cache/pip]
-  before_script:
-    - >-
-      pip install --quiet --root-user-action=ignore --disable-pip-version-check
-      -r requirements-dev.txt
-
-estilo:
-  extends: .python
-  script:
-    - ruff check --output-format=gitlab --output-file=calidad.json
-    - ruff format --check
-  artifacts:
-    when: always
-    reports:
-      codequality: calidad.json
-
 pruebas:
   stage: test
+  image: python:$PYTHON-slim
   parallel:
     matrix:
-      - PYTHON_VERSION: ["3.13", "3.14"]
-  image: "python:${PYTHON_VERSION}-slim"
-  interruptible: true
+      - PYTHON: ["3.13", "3.14"]
+  variables:
+    PIP_CACHE_DIR: $CI_PROJECT_DIR/.cache/pip
   cache:
     key:
-      prefix: "python-$PYTHON_VERSION"
+      prefix: python-$PYTHON
       files: [requirements-dev.txt]
     paths: [.cache/pip]
-  before_script:
-    - >-
-      pip install --quiet --root-user-action=ignore --disable-pip-version-check
-      -r requirements-dev.txt
   script:
-    - >-
-      python -m pytest tests/test_precios.py tests/test_web.py
-      --junitxml=informe.xml
-  artifacts:
-    when: always
-    reports:
-      junit: informe.xml
+    - pip install --quiet -r requirements-dev.txt
+    - ruff check
+    - python -m pytest
 
 imagen:
   stage: build
-  image:
-    name: quay.io/buildah/stable:v1.46.1
-    entrypoint: [""]
+  image: docker:29-cli
+  services:
+    - docker:29-dind
   variables:
-    STORAGE_DRIVER: vfs
-    BUILDAH_FORMAT: docker
-    BUILDAH_ISOLATION: chroot
+    DOCKER_TLS_CERTDIR: /certs
   before_script:
-    - >-
-      printf '%s' "$CI_REGISTRY_PASSWORD" |
-      buildah login --tls-verify=false --username "$CI_REGISTRY_USER"
-      --password-stdin "$CI_REGISTRY"
+    - echo "$CI_REGISTRY_PASSWORD" | docker login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin
   script:
-    - >-
-      buildah bud --format docker --isolation chroot
-      --build-arg VERSION="$CI_COMMIT_SHORT_SHA" --tag "$IMAGEN" .
-    - buildah push --tls-verify=false "$IMAGEN" "docker://$IMAGEN"
+    - docker build --build-arg VERSION="$CI_COMMIT_SHA" --tag "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA" .
+    - docker push "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA"
   rules:
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
-.desplegar:
+desplegar:
   stage: deploy
-  image: alpine:3.22
+  image: alpine:3.25.1
+  variables:
+    SERVIDOR: servidor-produccion
+    IMAGEN: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
+    VERSION: $CI_COMMIT_SHA
   before_script:
     - apk add --no-cache --quiet openssh-client
   script:
     - sh ci/desplegar.sh
-  rules:
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-
-desplegar-produccion:
-  extends: .desplegar
-  variables:
-    SERVIDOR: servidor-produccion
-    VERSION: $CI_COMMIT_SHORT_SHA
   environment:
     name: produccion
     url: http://localhost:8082
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual

@@ -1,4 +1,6 @@
 include:
-  - project: root/ci-privado-m6
-    ref: main
-    file: /ci/privado.yml
+  - local: /ci/anclas.yml
+
+pruebas:
+  image: python:3.14-slim
+  script: *comandos

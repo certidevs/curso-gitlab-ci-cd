@@ -1,0 +1,19 @@
+web:
+  stage: test
+  trigger:
+    include: web/ci.yml
+    strategy: mirror
+  rules:
+    - changes:
+        - web/**/*
+        - .gitlab-ci.yml
+
+api:
+  stage: test
+  trigger:
+    include: api/ci.yml
+    strategy: mirror
+  rules:
+    - changes:
+        - api/**/*
+        - .gitlab-ci.yml

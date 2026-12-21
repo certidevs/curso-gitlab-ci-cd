@@ -1,0 +1,17 @@
+web:
+  stage: test
+  trigger:
+    include: web/ci.yml
+  rules:
+    - changes:
+        - web/**/*
+        - .gitlab-ci.yml
+
+api:
+  stage: test
+  trigger:
+    include: api/ci.yml
+  rules:
+    - changes:
+        - api/**/*
+        - .gitlab-ci.yml

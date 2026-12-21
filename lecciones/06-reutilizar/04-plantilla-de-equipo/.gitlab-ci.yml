@@ -2,5 +2,3 @@ include:
   - project: brujula/plantillas
     ref: "1.1.0"
     file: "/ci/python.yml"
-    inputs:
-      report-file: informe-catalogo.xml

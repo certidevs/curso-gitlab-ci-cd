@@ -1,0 +1,14 @@
+spec:
+  inputs:
+    origen:
+      type: string
+      default: calidad
+---
+workflow:
+  name: "Revisión de $[[ inputs.origen ]]"
+
+revision:
+  image: python:3.14-slim
+  script:
+    - echo "Revisión pedida por $[[ inputs.origen ]]"
+    - python --version

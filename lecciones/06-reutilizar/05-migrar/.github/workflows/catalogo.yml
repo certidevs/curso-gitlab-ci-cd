@@ -1,0 +1,62 @@
+name: Catálogo
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check
+      - run: python -m pytest
+
+  imagen:
+    needs: pruebas
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          build-args: VERSION=${{ github.sha }}
+          tags: ghcr.io/${{ github.repository }}:${{ github.sha }}
+
+  desplegar:
+    needs: imagen
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: produccion
+    steps:
+      - uses: actions/checkout@v7
+      - run: sh ci/desplegar.sh
+        env:
+          CLAVE_DESPLIEGUE: ${{ secrets.CLAVE_DESPLIEGUE }}
+          HUELLAS_SERVIDORES: ${{ secrets.HUELLAS_SERVIDORES }}
+          SERVIDOR: servidor-produccion
+          IMAGEN: ghcr.io/${{ github.repository }}:${{ github.sha }}
+          VERSION: ${{ github.sha }}
