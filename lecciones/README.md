@@ -23,6 +23,7 @@ Cada carpeta tiene los ficheros de una lección. Si la lección cambia un ficher
 - [Componentes de CI/CD y su catálogo](06-reutilizar/02-componentes)
 - [Crear y publicar un componente](06-reutilizar/03-crear-componente)
 - [Una plantilla común para varios proyectos](06-reutilizar/04-plantilla-de-equipo)
+- [Migrar a GitLab CI/CD desde GitHub Actions o Jenkins](06-reutilizar/05-migrar)
 
 ## 7. Entornos, despliegue y seguridad
 

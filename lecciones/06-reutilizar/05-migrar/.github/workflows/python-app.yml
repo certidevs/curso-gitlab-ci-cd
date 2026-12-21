@@ -1,0 +1,91 @@
+name: Catálogo Python
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: Instalar dependencias
+        run: python -m pip install -r requirements-dev.txt
+      - name: Ejecutar pruebas
+        run: >-
+          python -m pytest tests/test_precios.py tests/test_web.py
+          --junitxml="informe-${{ matrix.python-version }}.xml"
+
+  imagen:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: pruebas
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Construir y publicar la imagen
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          repositorio=$(printf '%s' "$GITHUB_REPOSITORY" |
+            tr '[:upper:]' '[:lower:]')
+          imagen="ghcr.io/$repositorio:$GITHUB_SHA"
+          printf '%s' "$GITHUB_TOKEN" |
+            docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker build --build-arg VERSION="$GITHUB_SHA" --tag "$imagen" .
+          docker push "$imagen"
+
+  desplegar:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: imagen
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Desplegar en producción
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+          KNOWN_HOSTS: ${{ secrets.KNOWN_HOSTS }}
+          REGISTRY_USER: ${{ github.actor }}
+          REGISTRY_PASSWORD: ${{ github.token }}
+        run: |
+          set -eu
+          install -d -m 700 "$HOME/.ssh"
+          printf '%s\n' "$DEPLOY_KEY" > "$HOME/.ssh/deploy_key"
+          printf '%s\n' "$KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/deploy_key" "$HOME/.ssh/known_hosts"
+          repositorio=$(printf '%s' "$GITHUB_REPOSITORY" |
+            tr '[:upper:]' '[:lower:]')
+          imagen="ghcr.io/$repositorio:$GITHUB_SHA"
+          remoto="docker login ghcr.io --username '$REGISTRY_USER' --password-stdin
+            && docker pull '$imagen'
+            && (docker rm -f catalogo || true)
+            && docker run -d --name catalogo --restart unless-stopped
+              -p 80:8000 -e ENTORNO=production '$imagen'"
+          printf '%s' "$REGISTRY_PASSWORD" |
+            ssh -i "$HOME/.ssh/deploy_key" \
+              -o UserKnownHostsFile="$HOME/.ssh/known_hosts" \
+              -o StrictHostKeyChecking=yes \
+              "deploy@$DEPLOY_HOST" "$remoto"
