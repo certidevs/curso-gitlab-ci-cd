@@ -1,0 +1,7 @@
+.npm/
+node_modules/
+playwright/.auth/user.json
+playwright-report/
+blob-report/
+reports/
+test-results/

@@ -1,0 +1,11 @@
+inputs:
+  entorno:
+    type: string
+    description: Destino elegido para el trabajo
+    options: [pruebas, produccion]
+    default: pruebas
+  version:
+    type: string
+    description: Versión con formato vX.Y.Z
+    regex: '^v[0-9]+\.[0-9]+\.[0-9]+$'
+    default: v1.2.3

@@ -1,0 +1,13 @@
+image: alpine:3.25
+
+revisar-destino:
+  stage: test
+  when: manual
+  inputs:
+    destino:
+      type: string
+      description: Destino para esta revisión manual
+      options: [pruebas, produccion]
+      default: pruebas
+  script:
+    - 'printf "DESTINO=%s\n" "${{ job.inputs.destino }}"'

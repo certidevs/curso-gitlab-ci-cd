@@ -1,0 +1,39 @@
+image: alpine:3.25
+
+variables:
+  VALOR: raiz
+
+ver-origen:
+  stage: test
+  variables:
+    VALOR: trabajo
+  environment: pruebas
+  script:
+    - printf 'VALOR=%s\n' "$VALOR"
+    - printf 'VISIBLE=%s\n' "$VISIBLE_DEMO"
+    - printf 'MASCARA=%s\n' "$MASCARA_DEMO"
+    - |
+      if test -n "$MASCARA_DEMO"; then
+        printf 'MASCARA_BASE64='
+        printf %s "$MASCARA_DEMO" | base64
+      else
+        printf 'MASCARA_BASE64=ausente\n'
+      fi
+    - printf 'OCULTA=%s\n' "$OCULTA_DEMO"
+    - printf 'RUTA=%s\n' "$RUTA_CATALOGO"
+    - |
+      if test -f "$FICHERO_DEMO"; then
+        printf 'FICHERO=disponible\n'
+      else
+        printf 'FICHERO=ausente\n'
+      fi
+    - 'printf "PROTEGIDA=%s\n" "${PROTEGIDA_DEMO:-vacía}"'
+    - printf 'MODO=%s\n' "$MODO"
+    - printf 'CONTEXTO=%s/%s/%s\n' "$CI_PIPELINE_SOURCE" "$CI_COMMIT_BRANCH" "$CI_JOB_NAME"
+
+ver-produccion:
+  stage: test
+  environment: produccion
+  script:
+    - printf 'MODO=%s\n' "$MODO"
+    - 'printf "PROTEGIDA=%s\n" "${PROTEGIDA_DEMO:-vacía}"'

@@ -1,0 +1,35 @@
+stages: [build, deploy]
+
+workflow:
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+variables:
+  VERSION: $CI_COMMIT_SHORT_SHA
+  IMAGEN: $CI_REGISTRY_IMAGE:$VERSION
+
+imagen:
+  stage: build
+  image: docker:29-cli
+  services:
+    - docker:29-dind
+  variables:
+    DOCKER_TLS_CERTDIR: /certs
+  before_script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin
+  script:
+    - docker buildx build --push --build-arg VERSION="$VERSION" --tag "$IMAGEN" .
+
+desplegar-pruebas:
+  stage: deploy
+  image: alpine:3
+  variables:
+    SERVIDOR: servidor-pruebas
+  environment:
+    name: pruebas
+    url: http://localhost:8081
+    deployment_tier: testing
+  before_script:
+    - apk add --no-cache --quiet openssh-client
+  script:
+    - sh ci/desplegar.sh

@@ -1,0 +1,48 @@
+stages: [build, deploy, verify]
+
+variables:
+  IMAGEN: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
+
+imagen:
+  stage: build
+  image: docker:29-cli
+  services:
+    - docker:29-dind
+  variables:
+    DOCKER_TLS_CERTDIR: /certs
+  before_script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin
+  script:
+    - docker buildx build --push
+      --build-arg VERSION="$CI_COMMIT_SHORT_SHA"
+      --tag "$IMAGEN" .
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+desplegar-pruebas:
+  stage: deploy
+  image: alpine:3
+  variables:
+    SERVIDOR: servidor-pruebas
+    VERSION: $CI_COMMIT_SHORT_SHA
+  environment:
+    name: pruebas
+    url: http://localhost:8081
+    deployment_tier: testing
+  before_script:
+    - apk add --no-cache --quiet openssh-client
+  script:
+    - sh ci/desplegar.sh
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+comprobar-pruebas:
+  stage: verify
+  image: alpine:3
+  environment:
+    name: pruebas
+    action: verify
+  script:
+    - wget -qO- http://servidor-pruebas/ | grep "Botas Aneto"
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH

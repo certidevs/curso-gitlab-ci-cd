@@ -1,0 +1,7 @@
+.git
+.m2
+target/classes
+target/test-classes
+target/surefire-reports
+target/failsafe-reports
+target/site

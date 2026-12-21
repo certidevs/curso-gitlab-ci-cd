@@ -22,7 +22,7 @@ default:
 
 variables:
   UV_CACHE_DIR: "$CI_PROJECT_DIR/.uv-cache"
-  DATABASE_URL: "postgresql+asyncpg://brujula:brujula@bd:5432/brujula"
+  DATABASE_URL: "postgresql+asyncpg://brujula:brujula@postgres:5432/brujula"
   POSTGRES_DB: "brujula"
   POSTGRES_USER: "brujula"
   POSTGRES_PASSWORD: "brujula"
@@ -57,7 +57,7 @@ pruebas:
   extends: .python
   services:
     - name: postgres:18.7-alpine
-      alias: bd
+      alias: postgres
       command: ["postgres", "-c", "shared_buffers=32MB", "-c", "max_connections=20"]
   script:
     - uv run python ci/esperar_bd.py

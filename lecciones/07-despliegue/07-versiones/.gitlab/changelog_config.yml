@@ -1,0 +1,18 @@
+categories:
+  added: Novedades
+  fixed: Correcciones
+  changed: Cambios
+template: |
+  {% if categories %}
+  {% each categories %}
+  ### {{ title }}
+
+  {% each entries %}
+  - [{{ title }}]({{ commit.web_url }})
+
+  {% end %}
+
+  {% end %}
+  {% else %}
+  Sin cambios.
+  {% end %}

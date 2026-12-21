@@ -1,0 +1,7 @@
+[
+  {"referencia": "BOT-010", "nombre": "Botas Aneto", "precio": "149.90", "descuento": 10},
+  {"referencia": "MOC-030", "nombre": "Mochila Ordesa 30 L", "precio": "89.00", "descuento": 0},
+  {"referencia": "FRO-004", "nombre": "Frontal Alba", "precio": "39.95", "descuento": 20},
+  {"referencia": "TIE-002", "nombre": "Tienda Posets 2P", "precio": "219.00", "descuento": 15},
+  {"referencia": "GOR-001", "nombre": "Gorro Bardiza", "precio": "24.00", "descuento": 0}
+]

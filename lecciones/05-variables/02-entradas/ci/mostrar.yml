@@ -1,0 +1,11 @@
+spec:
+  include:
+    - local: ci/entradas-compartidas.yml
+---
+image: alpine:3.25
+
+mostrar:
+  stage: test
+  environment: $[[ inputs.entorno ]]
+  script:
+    - 'printf "ENTRADA=%s/%s\n" "$[[ inputs.entorno ]]" "$[[ inputs.version ]]"'

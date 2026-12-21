@@ -1,0 +1,4 @@
+.pruebas-python:
+  stage: test
+  before_script:
+    - python --version

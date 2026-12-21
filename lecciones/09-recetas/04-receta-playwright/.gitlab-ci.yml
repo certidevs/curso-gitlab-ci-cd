@@ -1,0 +1,150 @@
+stages:
+  - imagen
+  - navegador
+  - informe
+
+imagen-app:
+  stage: imagen
+  image: docker:29.1.3-cli
+  services:
+    - name: docker:29.1.3-dind
+      alias: docker
+  variables:
+    DOCKER_HOST: tcp://docker:2376
+    DOCKER_TLS_CERTDIR: "/certs"
+    DOCKER_TLS_VERIFY: "1"
+    DOCKER_CERT_PATH: "$DOCKER_TLS_CERTDIR/client"
+  before_script:
+    - printf '%s' "$CI_REGISTRY_PASSWORD" | docker login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin
+  script:
+    - docker buildx build --pull --push --tag "$CI_REGISTRY_IMAGE/app:$CI_COMMIT_SHA" .
+
+e2e:
+  stage: navegador
+  image: mcr.microsoft.com/playwright:v1.66.0-noble
+  parallel:
+    matrix:
+      - BROWSER: [chromium, firefox, webkit]
+        SHARD: [1, 2]
+  cache:
+    key:
+      files:
+        - package-lock.json
+    paths:
+      - .npm/
+  variables:
+    PLAYWRIGHT_MODE: service
+    PLAYWRIGHT_BASE_URL: http://tienda
+    FF_NETWORK_PER_BUILD: "true"
+  services:
+    - name: "$CI_REGISTRY_IMAGE/app:$CI_COMMIT_SHA"
+      alias: tienda
+  script:
+    - npm ci --cache .npm --prefer-offline
+    - mkdir -p reports
+    - npx playwright test --project="$BROWSER" --shard="$SHARD/2"
+  artifacts:
+    when: always
+    reports:
+      junit: reports/junit-*.xml
+    paths:
+      - reports/
+      - test-results/
+      - blob-report/
+    expire_in: 1 week
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "fallo-traza"'
+      when: never
+    - when: on_success
+
+navegador-webserver:
+  stage: navegador
+  image: mcr.microsoft.com/playwright:v1.66.0-noble
+  cache:
+    key:
+      files:
+        - package-lock.json
+    paths:
+      - .npm/
+  variables:
+    PLAYWRIGHT_MODE: webserver
+    BROWSER: chromium
+    SHARD: webserver
+  script:
+    - npm ci --cache .npm --prefer-offline
+    - mkdir -p reports
+    - npx playwright test --project=chromium --grep @smoke
+  artifacts:
+    when: always
+    reports:
+      junit: reports/junit-*.xml
+    paths:
+      - reports/
+      - test-results/
+    expire_in: 1 week
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "fallo-traza"'
+      when: never
+    - when: on_success
+
+# Solo se ejecuta en la rama de demostración para conservar artefactos de un fallo real.
+e2e-diagnostico:
+  stage: navegador
+  image: mcr.microsoft.com/playwright:v1.66.0-noble
+  cache:
+    key:
+      files:
+        - package-lock.json
+    paths:
+      - .npm/
+  variables:
+    PLAYWRIGHT_MODE: service
+    PLAYWRIGHT_BASE_URL: http://tienda
+    BROWSER: chromium
+    SHARD: diagnostico
+    FF_NETWORK_PER_BUILD: "true"
+  services:
+    - name: "$CI_REGISTRY_IMAGE/app:$CI_COMMIT_SHA"
+      alias: tienda
+  script:
+    - npm ci --cache .npm --prefer-offline
+    - mkdir -p reports
+    - npx playwright test --project=chromium --grep "muestra el nombre del producto"
+  artifacts:
+    when: always
+    reports:
+      junit: reports/junit-*.xml
+    paths:
+      - reports/
+      - test-results/
+      - blob-report/
+    expire_in: 1 week
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "fallo-traza"'
+    - when: never
+
+merge-report:
+  stage: informe
+  image: mcr.microsoft.com/playwright:v1.66.0-noble
+  cache:
+    key:
+      files:
+        - package-lock.json
+    paths:
+      - .npm/
+  needs:
+    - job: e2e
+      artifacts: true
+  script:
+    - npm ci --cache .npm --prefer-offline
+    - npx playwright merge-reports --reporter html ./blob-report
+  artifacts:
+    when: always
+    expose_as: "Informe HTML de Playwright"
+    paths:
+      - playwright-report/
+    expire_in: 1 week
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "fallo-traza"'
+      when: never
+    - when: on_success

@@ -1,0 +1,58 @@
+stages: [build, deploy]
+
+variables:
+  IMAGEN: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
+
+imagen:
+  stage: build
+  image: docker:29-cli
+  services:
+    - docker:29-dind
+  variables:
+    DOCKER_TLS_CERTDIR: /certs
+  before_script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin
+  script:
+    - docker buildx build --push
+      --build-arg VERSION="$CI_COMMIT_SHORT_SHA"
+      --tag "$IMAGEN" .
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+.desplegar:
+  stage: deploy
+  image: alpine:3
+  variables:
+    VERSION: $CI_COMMIT_SHORT_SHA
+  before_script:
+    - apk add --no-cache --quiet openssh-client
+  script:
+    - sh ci/desplegar.sh
+
+desplegar-pruebas:
+  extends: .desplegar
+  variables:
+    SERVIDOR: servidor-pruebas
+  environment:
+    name: pruebas
+    url: http://localhost:8081
+    deployment_tier: testing
+  resource_group: pruebas
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+desplegar-produccion:
+  extends: .desplegar
+  needs: [desplegar-pruebas]
+  variables:
+    SERVIDOR: servidor-produccion
+  environment:
+    name: produccion
+    url: http://localhost:8082
+    deployment_tier: production
+  resource_group: produccion
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+      allow_failure: false
+  manual_confirmation: "Vas a desplegar en producción. ¿Continúas?"

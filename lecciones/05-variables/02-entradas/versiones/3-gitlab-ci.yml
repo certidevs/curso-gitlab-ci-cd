@@ -1,0 +1,9 @@
+spec:
+  include:
+    - local: ci/entradas-compartidas.yml
+---
+include:
+  - local: ci/mostrar.yml
+    inputs:
+      entorno: produccion
+      version: v2.4.0

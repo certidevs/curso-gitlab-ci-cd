@@ -1,0 +1,22 @@
+spec:
+  inputs:
+    entorno:
+      type: string
+      description: Destino que el trabajo mostrará
+      options: [pruebas, produccion]
+      default: pruebas
+    version:
+      type: string
+      description: Versión con formato vX.Y.Z
+      regex: '^v[0-9]+\.[0-9]+\.[0-9]+$'
+      default: v1.2.3
+---
+image: alpine:3.25
+
+mostrar:
+  stage: test
+  environment: $[[ inputs.entorno ]]
+  script:
+    - 'printf "ENTRADA=%s/%s\n" "$[[ inputs.entorno ]]" "$[[ inputs.version ]]"'
+    - 'printf "VARIABLE=%s\n" "${ENTORNO_LIBRE:-sin valor}"'
+    - printf 'ENTORNO_CI=%s\n' "$CI_ENVIRONMENT_NAME"

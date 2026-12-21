@@ -1,0 +1,24 @@
+stages: [deploy]
+
+.inventario:
+  stage: deploy
+  image: alpine:3.25
+  before_script:
+    - apk add --no-cache openssh-client
+    - 'test -n "$SERVIDOR" || { echo "SERVIDOR no disponible para este entorno"; exit 1; }'
+    - 'test -n "$CLAVE_DESPLIEGUE" || { echo "CLAVE_DESPLIEGUE no disponible"; exit 1; }'
+    - 'test -n "$HUELLAS_SERVIDORES" || { echo "HUELLAS_SERVIDORES no disponible"; exit 1; }'
+  script:
+    - 'printf "Destino: %s\n" "$SERVIDOR"'
+    - chmod 600 "$CLAVE_DESPLIEGUE"
+    - 'ssh -i "$CLAVE_DESPLIEGUE" -o IdentitiesOnly=yes -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=yes "deploy@$SERVIDOR" "docker ps"'
+
+inventario-pruebas:
+  extends: .inventario
+  environment:
+    name: pruebas
+
+inventario-produccion:
+  extends: .inventario
+  environment:
+    name: produccion

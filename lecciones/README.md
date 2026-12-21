@@ -25,6 +25,10 @@ Cada carpeta tiene los ficheros de una lección. Si la lección cambia un ficher
 - [Escalado y coste](04-ejecutores/04-escalado)
 
 ## 5. Variables, entradas y secretos
+- [Variables de CI/CD y su precedencia](05-variables/01-variables)
+- [Entradas del pipeline](05-variables/02-entradas)
+- [Secretos: el gestor propio y los externos](05-variables/03-secretos)
+- [Proteger las credenciales de un despliegue](05-variables/04-configurar-secretos)
 
 ## 6. Componentes y plantillas
 - [Incluir y extender configuración](06-reutilizar/01-inclusiones)
@@ -34,6 +38,14 @@ Cada carpeta tiene los ficheros de una lección. Si la lección cambia un ficher
 - [Migrar a GitLab CI/CD desde GitHub Actions o Jenkins](06-reutilizar/05-migrar)
 
 ## 7. Entornos, despliegue y seguridad
+- [Entornos y despliegues](07-despliegue/01-entornos)
+- [Desplegar una aplicación en dos entornos](07-despliegue/02-desplegar)
+- [Un entorno de revisión para cada merge request](07-despliegue/03-entornos-de-revision)
+- [Aprobaciones y despliegues protegidos](07-despliegue/04-aprobaciones)
+- [Análisis de seguridad en el pipeline](07-despliegue/05-analisis-de-seguridad)
+- [Seguridad del propio pipeline](07-despliegue/06-seguridad-del-pipeline)
+- [Publicar versiones con etiquetas, notas y descargas](07-despliegue/07-versiones)
+- [Lista de comprobación de un pipeline de equipo](07-despliegue/08-lista-de-comprobacion)
 
 ## 8. GitLab desde la terminal con glab
 - [De la incidencia a la fusión sin salir de la terminal](08-glab/02-glab-merge-requests)
@@ -45,7 +57,9 @@ Cada carpeta tiene los ficheros de una lección. Si la lección cambia un ficher
 
 ## 9. Pipelines por stack y pruebas de navegador
 - [Pipeline de una API con FastAPI y PostgreSQL](09-recetas/01-receta-fastapi)
+- [Pipeline de un servicio con Spring Boot y Testcontainers](09-recetas/02-receta-spring-boot)
 - [Pipeline de una aplicación Angular](09-recetas/03-receta-angular)
+- [Pruebas de navegador con Playwright en el pipeline](09-recetas/04-receta-playwright)
 - [Pruebas de navegador con Selenium en el pipeline](09-recetas/05-receta-selenium)
 - [React, Node, .NET, Go y PHP: qué cambia en cada pipeline](09-recetas/06-receta-otros-stacks)
 
