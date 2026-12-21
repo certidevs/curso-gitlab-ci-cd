@@ -4,13 +4,13 @@ stages:
 
 comprobacion:
   stage: comprobar
-  image: alpine:3
+  image: alpine:3.23
   script:
     - echo "Comprobación de $CI_COMMIT_SHORT_SHA"
 
 despliegue:
   stage: desplegar
-  image: alpine:3
+  image: alpine:3.23
   resource_group: catalogo-produccion
   script:
     - echo "Empieza el despliegue de $CI_COMMIT_SHORT_SHA"

@@ -1,0 +1,4 @@
+pruebas:
+  image: python:3.14-slim
+  script:
+    - 'python -m pytest

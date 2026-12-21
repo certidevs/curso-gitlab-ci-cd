@@ -1,0 +1,149 @@
+stages:
+  - imagen
+  - navegador
+
+imagen-app:
+  stage: imagen
+  image: docker:29.1.3-cli
+  services:
+    - name: docker:29.1.3-dind
+      alias: docker
+  variables:
+    DOCKER_TLS_CERTDIR: "/certs"
+  before_script:
+    - printf '%s' "$CI_REGISTRY_PASSWORD" | docker login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin
+  script:
+    - docker buildx build --pull --push --tag "$CI_REGISTRY_IMAGE/app:$CI_COMMIT_SHA" .
+
+pruebas:
+  stage: navegador
+  image: python:3.14.11-slim-bookworm
+  parallel:
+    matrix:
+      - SELENIUM_BROWSER: [chromium, firefox]
+  cache:
+    key:
+      files:
+        - requirements.txt
+    paths:
+      - .cache/pip/
+  variables:
+    PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+    APP_URL: http://web
+    SELENIUM_REMOTE_URL: http://grid:4444
+    FF_NETWORK_PER_BUILD: "true"
+  services:
+    - name: "$CI_REGISTRY_IMAGE/app:$CI_COMMIT_SHA"
+      alias: web
+    - name: "selenium/standalone-$SELENIUM_BROWSER:4.55.0-20261212"
+      alias: grid
+      variables:
+        SE_NODE_MAX_SESSIONS: "1"
+        SE_NODE_OVERRIDE_MAX_SESSIONS: "false"
+        SE_JAVA_OPTS: "-Xmx512m"
+  script:
+    - python -m pip install --disable-pip-version-check --requirement requirements.txt
+    - mkdir -p reports artifacts/failures
+    - python ci/esperar_servicios.py
+    - pytest -q --junitxml="reports/junit-$SELENIUM_BROWSER.xml"
+  artifacts:
+    when: always
+    reports:
+      junit: reports/junit-*.xml
+    paths:
+      - reports/
+      - artifacts/failures/
+    expire_in: 1 week
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "fallo-selenium" || $CI_COMMIT_BRANCH == "grid-nodos"'
+      when: never
+    - when: on_success
+
+pruebas-grid-nodos:
+  stage: navegador
+  image: python:3.14.11-slim-bookworm
+  cache:
+    key:
+      files:
+        - requirements.txt
+    paths:
+      - .cache/pip/
+  variables:
+    PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+    APP_URL: http://web
+    SELENIUM_REMOTE_URL: http://hub:4444
+    SELENIUM_BROWSER: chromium
+    FF_NETWORK_PER_BUILD: "true"
+  services:
+    - name: "$CI_REGISTRY_IMAGE/app:$CI_COMMIT_SHA"
+      alias: web
+    - name: selenium/hub:4.55.0-20261212
+      alias: hub
+      variables:
+        SE_JAVA_OPTS: "-Xmx256m"
+    - name: selenium/node-chromium:4.55.0-20261212
+      alias: nodo-chromium
+      variables:
+        SE_EVENT_BUS_HOST: hub
+        SE_EVENT_BUS_PUBLISH_PORT: "4442"
+        SE_EVENT_BUS_SUBSCRIBE_PORT: "4443"
+        SE_NODE_MAX_SESSIONS: "1"
+        SE_NODE_OVERRIDE_MAX_SESSIONS: "false"
+        SE_JAVA_OPTS: "-Xmx512m"
+  script:
+    - python -m pip install --disable-pip-version-check --requirement requirements.txt
+    - mkdir -p reports artifacts/failures
+    - python ci/esperar_servicios.py
+    - pytest -q --junitxml=reports/junit-grid-nodos.xml
+  artifacts:
+    when: always
+    reports:
+      junit: reports/junit-grid-nodos.xml
+    paths:
+      - reports/
+      - artifacts/failures/
+    expire_in: 1 week
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "grid-nodos"'
+    - when: never
+
+pruebas-fallo:
+  stage: navegador
+  image: python:3.14.11-slim-bookworm
+  cache:
+    key:
+      files:
+        - requirements.txt
+    paths:
+      - .cache/pip/
+  variables:
+    PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+    APP_URL: http://web
+    SELENIUM_REMOTE_URL: http://grid:4444
+    SELENIUM_BROWSER: chromium
+    FF_NETWORK_PER_BUILD: "true"
+  services:
+    - name: "$CI_REGISTRY_IMAGE/app:$CI_COMMIT_SHA"
+      alias: web
+    - name: selenium/standalone-chromium:4.55.0-20261212
+      alias: grid
+      variables:
+        SE_NODE_MAX_SESSIONS: "1"
+        SE_NODE_OVERRIDE_MAX_SESSIONS: "false"
+        SE_JAVA_OPTS: "-Xmx512m"
+  script:
+    - python -m pip install --disable-pip-version-check --requirement requirements.txt
+    - mkdir -p reports artifacts/failures
+    - python ci/esperar_servicios.py
+    - pytest -q -k muestra_nombre_del_producto --junitxml=reports/junit-fallo.xml
+  artifacts:
+    when: always
+    reports:
+      junit: reports/junit-fallo.xml
+    paths:
+      - reports/
+      - artifacts/failures/
+    expire_in: 1 week
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "fallo-selenium"'
+    - when: never

@@ -13,9 +13,9 @@ revision-selectiva:
   stage: test
   image: alpine:3.23
   allow_failure:
-    exit_codes: 137
+    exit_codes: 2
   script:
-    - exit 137
+    - exit 2
 
 catalogo-comprobado:
   stage: build

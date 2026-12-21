@@ -1,0 +1,9 @@
+.cache/
+__pycache__/
+.pytest_cache/
+artifacts/
+reports/
+tests/
+ci/
+requirements.txt
+README.md

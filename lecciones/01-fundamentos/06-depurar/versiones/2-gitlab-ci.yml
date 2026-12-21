@@ -1,0 +1,6 @@
+pruebas:
+  image: python:3.14-slim
+  tags:
+    - runner-sin-equipo
+  script:
+    - python -m pytest

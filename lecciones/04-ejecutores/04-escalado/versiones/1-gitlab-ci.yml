@@ -3,7 +3,7 @@ stages:
 
 trabajo:
   stage: comprobar
-  image: alpine:3
+  image: alpine:3.23
   parallel: 10
   script:
     - echo "Empieza la copia $CI_NODE_INDEX de $CI_NODE_TOTAL"

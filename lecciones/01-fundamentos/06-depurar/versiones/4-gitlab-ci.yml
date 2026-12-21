@@ -1,0 +1,9 @@
+falla-comando:
+  image: python:3.14-slim
+  script:
+    - cat fichero-que-no-existe
+  retry:
+    max: 2
+    when:
+      - runner_external_dependency_failure
+  timeout: 10m

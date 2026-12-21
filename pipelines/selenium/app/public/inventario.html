@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Existencias de Brújula</title>
+    <script src="/inventory.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <h1>Existencias de Brújula</h1>
+      <p>Sesión: <span id="user"></span></p>
+      <form id="stock-form">
+        <label for="sku">SKU</label>
+        <input id="sku" name="sku" required>
+        <label for="name">Nombre</label>
+        <input id="name" name="name" required>
+        <button type="submit">Añadir existencia</button>
+      </form>
+      <ul id="stock-list" aria-label="Existencias"></ul>
+      <p id="stock-status" role="status" aria-live="polite"></p>
+    </main>
+  </body>
+</html>

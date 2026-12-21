@@ -1,0 +1,10 @@
+stages:
+  - comprobar
+
+lista_contenedores:
+  stage: comprobar
+  image: docker:29.1.3-cli
+  tags:
+    - socket-lab
+  script:
+    - DOCKER_HOST=unix:///var/run/docker.sock docker ps --filter name=runner-socket-aislamiento --format '{{.Names}}'

@@ -7,6 +7,7 @@ Cada carpeta tiene los ficheros de una lección. Si la lección cambia un ficher
 - [El fichero de configuración del pipeline](01-fundamentos/03-fichero-de-configuracion)
 - [Etapas y trabajos](01-fundamentos/04-etapas-y-trabajos)
 - [Tu primer pipeline completo: de la configuración al registro](01-fundamentos/05-primer-pipeline)
+- [Depurar un pipeline que falla o que no arranca](01-fundamentos/06-depurar)
 
 ## 2. Controlar la ejecución
 
@@ -14,6 +15,8 @@ Cada carpeta tiene los ficheros de una lección. Si la lección cambia un ficher
 
 ## 4. Ejecutores
 - [Tipos de ejecutor y cómo se asignan los trabajos](04-ejecutores/01-ejecutores)
+- [Registrar un ejecutor propio](04-ejecutores/02-ejecutor-propio)
+- [Aislamiento y seguridad de los ejecutores](04-ejecutores/03-aislamiento)
 - [Escalado y coste](04-ejecutores/04-escalado)
 
 ## 5. Variables, entradas y secretos
@@ -32,6 +35,7 @@ Cada carpeta tiene los ficheros de una lección. Si la lección cambia un ficher
 ## 9. Pipelines por stack y pruebas de navegador
 - [Pipeline de una API con FastAPI y PostgreSQL](09-recetas/01-receta-fastapi)
 - [Pipeline de una aplicación Angular](09-recetas/03-receta-angular)
+- [Pruebas de navegador con Selenium en el pipeline](09-recetas/05-receta-selenium)
 
 ## 10. GitLab, GitHub y Jenkins: comparar, migrar y convivir
 
