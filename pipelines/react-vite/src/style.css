@@ -1,0 +1,9 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: #f5f7fa; color: #202c3a; font: 1rem/1.5 system-ui, sans-serif; }
+main { max-width: 42rem; margin: 4rem auto; padding: 2rem; background: #fff; border-radius: 1rem; box-shadow: 0 1rem 3rem #1f29331a; }
+form { display: grid; gap: 1rem; }
+label { display: grid; gap: .35rem; font-weight: 600; }
+input, button { padding: .7rem .85rem; border: 1px solid #acb8c5; border-radius: .4rem; font: inherit; }
+button { justify-self: start; border-color: #087f67; background: #087f67; color: white; cursor: pointer; }
+[role="status"] { min-height: 1.5rem; color: #087f67; }
+li { padding: .25rem 0; }

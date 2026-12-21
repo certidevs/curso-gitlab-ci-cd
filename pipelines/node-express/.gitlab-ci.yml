@@ -1,0 +1,54 @@
+stages:
+  - calidad
+  - construir
+
+.node-express-base:
+  image: node:26.15.1-bookworm-slim
+  variables:
+    npm_config_cache: "$CI_PROJECT_DIR/.npm"
+  cache:
+    key:
+      files:
+        - package-lock.json
+        - node-express/package-lock.json
+    paths:
+      - .npm/
+    policy: pull-push
+  before_script:
+    - |
+      if [ -d "$CI_PROJECT_DIR/node-express" ]; then
+        cd "$CI_PROJECT_DIR/node-express"
+      fi
+
+express-calidad:
+  extends: .node-express-base
+  stage: calidad
+  script:
+    - npm ci --cache "$CI_PROJECT_DIR/.npm" --prefer-offline
+    - npm run lint
+    - mkdir -p reports
+    - npm run test:ci
+  coverage: '/^All files\s*\|\s*([0-9]+(?:\.[0-9]+)?)/'
+  artifacts:
+    when: always
+    reports:
+      junit: '**/reports/junit.xml'
+      coverage_report:
+        coverage_format: cobertura
+        path: '**/coverage/cobertura-coverage.xml'
+    paths:
+      - '**/reports/'
+      - '**/coverage/'
+    expire_in: 1 week
+
+express-construir:
+  extends: .node-express-base
+  stage: construir
+  script:
+    - npm ci --cache "$CI_PROJECT_DIR/.npm" --prefer-offline
+    - mkdir -p dist
+    - npm run build
+  artifacts:
+    paths:
+      - '**/dist/'
+    expire_in: 1 week

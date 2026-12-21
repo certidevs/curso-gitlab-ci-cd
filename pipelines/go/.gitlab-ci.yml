@@ -1,0 +1,64 @@
+stages:
+  - calidad
+  - construir
+
+.go-base:
+  image: golang:1.27.5-alpine
+  variables:
+    GOBIN: "$CI_PROJECT_DIR/.cache/bin"
+    GOCACHE: "$CI_PROJECT_DIR/.cache/gocache"
+    GOMODCACHE: "$CI_PROJECT_DIR/.cache/gomod"
+  cache:
+    key:
+      prefix: "go-1.27.5-gotestsum-1.13.0-gocover-1.6.0"
+      files:
+        - go.mod
+        - go/go.mod
+    paths:
+      - .cache/bin/
+      - .cache/gocache/
+      - .cache/gomod/
+    policy: pull-push
+  before_script:
+    - |
+      if [ -d "$CI_PROJECT_DIR/go" ]; then
+        cd "$CI_PROJECT_DIR/go"
+      fi
+
+go-calidad:
+  extends: .go-base
+  stage: calidad
+  script:
+    - go mod download
+    - go vet ./...
+    - go install gotest.tools/gotestsum@v1.13.0
+    - go install github.com/boumenot/gocover-cobertura@v1.6.0
+    - mkdir -p reports coverage
+    - '"$GOBIN/gotestsum" --junitfile reports/junit.xml -- -coverprofile=coverage/coverage.out ./...'
+    - '"$GOBIN/gocover-cobertura" < coverage/coverage.out > coverage/cobertura.xml'
+    - >-
+      go tool cover -func=coverage/coverage.out | awk '$1 == "total:" { print "COVERAGE: " $3 }'
+  coverage: '/^COVERAGE: ([0-9]+(?:\.[0-9]+)?)%$/'
+  artifacts:
+    when: always
+    reports:
+      junit: '**/reports/junit.xml'
+      coverage_report:
+        coverage_format: cobertura
+        path: '**/coverage/cobertura.xml'
+    paths:
+      - '**/reports/'
+      - '**/coverage/'
+    expire_in: 1 week
+
+go-construir:
+  extends: .go-base
+  stage: construir
+  script:
+    - go mod download
+    - mkdir -p dist
+    - CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o dist/inventario ./cmd/inventario
+  artifacts:
+    paths:
+      - '**/dist/'
+    expire_in: 1 week

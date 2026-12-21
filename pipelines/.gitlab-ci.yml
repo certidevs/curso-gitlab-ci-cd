@@ -1,0 +1,10 @@
+include:
+  - local: react-vite/.gitlab-ci.yml
+  - local: node-express/.gitlab-ci.yml
+  - local: dotnet/.gitlab-ci.yml
+  - local: go/.gitlab-ci.yml
+  - local: laravel/.gitlab-ci.yml
+
+stages:
+  - calidad
+  - construir

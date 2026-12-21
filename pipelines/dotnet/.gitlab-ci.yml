@@ -1,0 +1,57 @@
+stages:
+  - calidad
+  - construir
+
+.dotnet-base:
+  image: mcr.microsoft.com/dotnet/sdk:11.0.101
+  variables:
+    DOTNET_CLI_HOME: "$CI_PROJECT_DIR/.dotnet"
+    DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+    DOTNET_NOLOGO: "true"
+    NUGET_PACKAGES: "$CI_PROJECT_DIR/.nuget/packages"
+  cache:
+    key:
+      files:
+        - tests/packages.lock.json
+        - dotnet/tests/packages.lock.json
+    paths:
+      - .nuget/packages/
+    policy: pull-push
+  before_script:
+    - |
+      if [ -d "$CI_PROJECT_DIR/dotnet" ]; then
+        cd "$CI_PROJECT_DIR/dotnet"
+      fi
+
+dotnet-calidad:
+  extends: .dotnet-base
+  stage: calidad
+  script:
+    - dotnet restore --locked-mode src/Inventario.csproj
+    - dotnet restore --locked-mode tests/Inventario.Tests.csproj
+    - dotnet format whitespace src/Inventario.csproj --verify-no-changes --no-restore
+    - mkdir -p TestResults reports
+    - umask 0077 && dotnet test tests/Inventario.Tests.csproj --no-restore --settings coverlet.runsettings --collect:"XPlat Code Coverage" --results-directory "$CI_PROJECT_DIR/TestResults" --logger "junit;LogFilePath=$CI_PROJECT_DIR/TestResults/junit.xml"
+    - sh ci/coverage-percent.sh
+  coverage: '/^COVERAGE: ([0-9]+(?:\.[0-9]+)?)%$/'
+  artifacts:
+    when: always
+    reports:
+      junit: '**/TestResults/junit.xml'
+      coverage_report:
+        coverage_format: cobertura
+        path: '**/TestResults/**/coverage.cobertura.xml'
+    paths:
+      - '**/TestResults/'
+    expire_in: 1 week
+
+dotnet-construir:
+  extends: .dotnet-base
+  stage: construir
+  script:
+    - dotnet restore --locked-mode src/Inventario.csproj
+    - dotnet publish src/Inventario.csproj --configuration Release --no-restore --output publish
+  artifacts:
+    paths:
+      - '**/publish/'
+    expire_in: 1 week
