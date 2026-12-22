@@ -1,0 +1,23 @@
+default:
+  image: python:3.14-slim
+
+stages:
+  - build
+  - test
+
+paquete:
+  stage: build
+  script:
+    - mkdir -p dist
+    - tar -czf dist/catalogo.tar.gz catalogo requirements.txt
+  artifacts:
+    paths:
+      - dist/
+    expire_in: 1 week
+    access: developer
+    expose_as: "Paquete del catalogo"
+
+comprobar:
+  stage: test
+  script:
+    - tar -tzf dist/catalogo.tar.gz | grep requirements.txt

@@ -1,0 +1,9 @@
+default:
+  image: python:3.14-slim
+
+instalar:
+  script:
+    - printf 'machine %s login gitlab-ci-token password %s\n' "${CI_SERVER_HOST%%:*}" "$CI_JOB_TOKEN" > "$HOME/.netrc"
+    - chmod 600 "$HOME/.netrc"
+    - python -m pip install --no-input --trusted-host "${CI_SERVER_HOST%%:*}" --index-url "$CI_API_V4_URL/projects/brujula%2Fpaquetes%2Fprecios/packages/pypi/simple" brujula-precios==1.0.0
+    - python usa_paquete.py

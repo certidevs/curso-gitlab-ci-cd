@@ -1,0 +1,1 @@
+"""Cálculos públicos del catálogo."""

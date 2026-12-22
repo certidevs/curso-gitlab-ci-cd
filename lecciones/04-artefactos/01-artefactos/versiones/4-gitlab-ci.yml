@@ -1,0 +1,28 @@
+default:
+  image: python:3.14-slim
+
+stages:
+  - build
+  - test
+
+paquete:
+  stage: build
+  script:
+    - mkdir -p dist
+    - tar -czvf dist/catalogo.tar.gz catalogo > dist/empaquetado.log
+  artifacts:
+    paths:
+      - dist/
+    exclude:
+      - dist/*.log
+    expire_in: 1 week
+
+comprobar:
+  stage: test
+  script:
+    - tar -tzf dist/catalogo.tar.gz > contenido.txt
+    - grep requirements.txt contenido.txt
+  artifacts:
+    when: always
+    paths:
+      - contenido.txt

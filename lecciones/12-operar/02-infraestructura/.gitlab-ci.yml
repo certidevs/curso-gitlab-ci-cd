@@ -1,0 +1,134 @@
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == "main"'
+    - when: never
+
+default:
+  image: registry.gitlab.com/components/opentofu/gitlab-opentofu:5.3.0-opentofu1.13.11-alpine
+
+variables:
+  TF_STATE_NAME: brujula-infraestructura
+
+stages:
+  - comprobar
+  - planificar
+  - aplicar
+  - verificar
+
+formato:
+  stage: comprobar
+  script:
+    - tofu fmt -check -recursive
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == "main" && $CI_PIPELINE_SOURCE != "schedule"'
+
+validar:
+  stage: comprobar
+  script:
+    - tofu init -input=false -backend=false -lockfile=readonly
+    - tofu validate
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == "main" && $CI_PIPELINE_SOURCE != "schedule"'
+
+plan:
+  stage: planificar
+  resource_group: brujula-infraestructura
+  script:
+    - apk add --no-cache jq
+    - export TF_HTTP_ADDRESS="${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/terraform/state/${TF_STATE_NAME}"
+    - export TF_HTTP_LOCK_ADDRESS="${TF_HTTP_ADDRESS}/lock"
+    - export TF_HTTP_UNLOCK_ADDRESS="${TF_HTTP_ADDRESS}/lock"
+    - export TF_HTTP_LOCK_METHOD=POST
+    - export TF_HTTP_UNLOCK_METHOD=DELETE
+    - export TF_HTTP_RETRY_WAIT_MIN=5
+    - export TF_HTTP_USERNAME=gitlab-ci-token
+    - export TF_HTTP_PASSWORD="$CI_JOB_TOKEN"
+    - tofu init -input=false -lockfile=readonly
+    - |
+      if [ "$CI_PIPELINE_SOURCE" = "merge_request_event" ]; then
+        tofu plan -input=false -refresh=false -out=plan.cache
+      else
+        export TF_VAR_docker_ca_file="$DOCKER_CA_PEM"
+        export TF_VAR_docker_cert_file="$DOCKER_CERT_PEM"
+        export TF_VAR_docker_key_file="$DOCKER_KEY_PEM"
+        tofu plan -input=false -out=plan.cache
+      fi
+    - |
+      tofu show -json plan.cache | jq -r '([.resource_changes[]?.change.actions?] | flatten) | {create: (map(select(. == "create")) | length), update: (map(select(. == "update")) | length), delete: (map(select(. == "delete")) | length)}' > plan.json
+  artifacts:
+    access: developer
+    expire_in: 1 day
+    paths:
+      - plan.cache
+    reports:
+      terraform: plan.json
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == "main" && $CI_PIPELINE_SOURCE != "schedule"'
+
+aplicar:
+  stage: aplicar
+  resource_group: brujula-infraestructura
+  needs:
+    - job: plan
+      artifacts: true
+  script:
+    - export TF_HTTP_ADDRESS="${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/terraform/state/${TF_STATE_NAME}"
+    - export TF_HTTP_LOCK_ADDRESS="${TF_HTTP_ADDRESS}/lock"
+    - export TF_HTTP_UNLOCK_ADDRESS="${TF_HTTP_ADDRESS}/lock"
+    - export TF_HTTP_LOCK_METHOD=POST
+    - export TF_HTTP_UNLOCK_METHOD=DELETE
+    - export TF_HTTP_RETRY_WAIT_MIN=5
+    - export TF_HTTP_USERNAME=gitlab-ci-token
+    - export TF_HTTP_PASSWORD="$CI_JOB_TOKEN"
+    - export TF_VAR_docker_ca_file="$DOCKER_CA_PEM"
+    - export TF_VAR_docker_cert_file="$DOCKER_CERT_PEM"
+    - export TF_VAR_docker_key_file="$DOCKER_KEY_PEM"
+    - tofu init -input=false -lockfile=readonly
+    - tofu apply -input=false -auto-approve plan.cache
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main" && $CI_PIPELINE_SOURCE != "schedule"'
+      when: manual
+      allow_failure: false
+
+verificar:
+  stage: verificar
+  image: curlimages/curl:8.12.1
+  needs:
+    - aplicar
+  script:
+    - curl --fail --show-error --silent http://docker-infraestructura:18081
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main" && $CI_PIPELINE_SOURCE != "schedule"'
+
+deriva-nocturna:
+  stage: planificar
+  resource_group: brujula-infraestructura
+  script:
+    - export TF_HTTP_ADDRESS="${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/terraform/state/${TF_STATE_NAME}"
+    - export TF_HTTP_LOCK_ADDRESS="${TF_HTTP_ADDRESS}/lock"
+    - export TF_HTTP_UNLOCK_ADDRESS="${TF_HTTP_ADDRESS}/lock"
+    - export TF_HTTP_LOCK_METHOD=POST
+    - export TF_HTTP_UNLOCK_METHOD=DELETE
+    - export TF_HTTP_RETRY_WAIT_MIN=5
+    - export TF_HTTP_USERNAME=gitlab-ci-token
+    - export TF_HTTP_PASSWORD="$CI_JOB_TOKEN"
+    - export TF_VAR_docker_ca_file="$DOCKER_CA_PEM"
+    - export TF_VAR_docker_cert_file="$DOCKER_CERT_PEM"
+    - export TF_VAR_docker_key_file="$DOCKER_KEY_PEM"
+    - tofu init -input=false -lockfile=readonly
+    - |
+      set +e
+      tofu plan -input=false -detailed-exitcode -out=plan.cache
+      estado=$?
+      set -e
+      if [ "$estado" -eq 2 ]; then
+        echo "Deriva detectada. Revisa el plan antes de aplicar."
+        exit 1
+      fi
+      exit "$estado"
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $CI_COMMIT_BRANCH == "main"'

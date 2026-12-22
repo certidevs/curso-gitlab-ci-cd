@@ -1,0 +1,31 @@
+default:
+  image: python:3.14-slim
+  before_script:
+    - pip install --quiet -r requirements-dev.txt
+
+stages:
+  - test
+
+pruebas:
+  stage: test
+  script:
+    - >
+      python -m pytest --junitxml=informes/junit.xml --cov=catalogo
+      --cov-report=term --cov-report=xml:informes/cobertura.xml
+  coverage: '/^TOTAL.*\s(\d+)%$/'
+  artifacts:
+    paths:
+      - informes/
+    reports:
+      junit: informes/junit.xml
+      coverage_report:
+        coverage_format: cobertura
+        path: informes/cobertura.xml
+
+calidad:
+  stage: test
+  script:
+    - ruff check --output-format=gitlab --output-file=calidad.json catalogo
+  artifacts:
+    reports:
+      codequality: calidad.json

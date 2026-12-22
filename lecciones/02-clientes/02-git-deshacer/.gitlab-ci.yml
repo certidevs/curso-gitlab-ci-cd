@@ -1,0 +1,22 @@
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+default:
+  image: python:3.14-slim
+
+stages:
+  - test
+
+estilo:
+  stage: test
+  script:
+    - pip install --quiet ruff
+    - ruff check
+
+pruebas:
+  stage: test
+  script:
+    - pip install --quiet -r requirements-dev.txt
+    - python -m pytest

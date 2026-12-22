@@ -1,0 +1,27 @@
+default:
+  image: python:3.14-slim
+
+stages:
+  - build
+  - test
+
+paquete:
+  stage: build
+  script:
+    - mkdir -p dist
+    - tar -czvf dist/catalogo.tar.gz catalogo > dist/empaquetado.log
+    - echo "VERSION=1.0-$CI_COMMIT_SHORT_SHA" > version.env
+  artifacts:
+    name: "catalogo-$CI_COMMIT_SHORT_SHA"
+    paths:
+      - dist/
+    exclude:
+      - dist/*.log
+    expire_in: 1 week
+    reports:
+      dotenv: version.env
+
+entregar:
+  stage: test
+  script:
+    - echo "Entrego la versión $VERSION"

@@ -1,0 +1,22 @@
+spec:
+  inputs:
+    saludo:
+      default: hola
+
+---
+
+default:
+  image: python:3.14-slim
+
+variables:
+  ENTORNO: desarrollo
+
+stages:
+  - test
+
+comprobar:
+  stage: test
+  script:
+    - echo "ENTORNO=$ENTORNO SALUDO=$[[ inputs.saludo ]]"
+    - pip install --quiet -r requirements-dev.txt
+    - python -m pytest

@@ -1,0 +1,7 @@
+default:
+  image: python:3.14-slim
+
+pruebas:
+  script:
+    - pip install -r requirements-dev.txt
+    - python -m pytest -q

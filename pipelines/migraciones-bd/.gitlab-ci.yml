@@ -1,0 +1,77 @@
+default:
+  image:
+    name: postgres:19-alpine
+    entrypoint: [""]
+
+variables:
+  PGHOST: postgres-migraciones
+  PGUSER: brujula
+  PGDATABASE: catalogo
+
+stages:
+  - demostrar
+  - migrar
+  - desplegar
+  - retirar
+
+demostrar-renombre:
+  stage: demostrar
+  resource_group: inventario-brujula
+  script:
+    - psql -X -v ON_ERROR_STOP=1 -f sql/inicial.sql
+    - psql -X -v ON_ERROR_STOP=1 -f sql/renombrar-directo.sql
+    - |
+      if psql -X -v ON_ERROR_STOP=1 -f versiones/v1.sql > /tmp/version-antigua.log 2>&1; then
+        echo "La consulta antigua sigue funcionando tras el renombrado" >&2
+        exit 1
+      fi
+      grep -Fq 'column "existencias" does not exist' /tmp/version-antigua.log
+      cat /tmp/version-antigua.log
+      psql -X -v ON_ERROR_STOP=1 -f versiones/v2.sql
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+migrar-ampliar:
+  stage: migrar
+  resource_group: inventario-brujula
+  script:
+    - psql -X -v ON_ERROR_STOP=1 -f sql/inicial.sql
+    - pg_dump --format=custom --file=/tmp/inventario-antes.dump
+    - pg_restore --list /tmp/inventario-antes.dump | sed -n '1,8p'
+    - psql -X -v ON_ERROR_STOP=1 -f sql/ampliar.sql
+    - psql -X -v ON_ERROR_STOP=1 -f versiones/v1.sql
+    - psql -X -v ON_ERROR_STOP=1 -f versiones/v2.sql
+    - psql -X -v ON_ERROR_STOP=1 -c "UPDATE inventario SET existencias = 17 WHERE sku = 'BOT-42'"
+    - psql -X -v ON_ERROR_STOP=1 -f versiones/v2.sql
+    - psql -X -v ON_ERROR_STOP=1 -c "UPDATE inventario SET disponibles = 16 WHERE sku = 'BOT-42'"
+    - psql -X -v ON_ERROR_STOP=1 -f versiones/v1.sql
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+desplegar-v2:
+  stage: desplegar
+  resource_group: inventario-brujula
+  script:
+    - psql -X -v ON_ERROR_STOP=1 -c "UPDATE inventario SET disponibles = 12 WHERE sku = 'BOT-42'"
+    - psql -X -v ON_ERROR_STOP=1 -f versiones/v1.sql
+    - psql -X -v ON_ERROR_STOP=1 -f versiones/v2.sql
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+retirar-existencias:
+  stage: retirar
+  resource_group: inventario-brujula
+  script:
+    - psql -X -v ON_ERROR_STOP=1 -f sql/retirar.sql
+    - psql -X -v ON_ERROR_STOP=1 -f versiones/v2.sql
+    - |
+      if psql -X -v ON_ERROR_STOP=1 -f versiones/v1.sql > /tmp/version-antigua-retirada.log 2>&1; then
+        echo "La versión antigua sigue funcionando tras retirar la columna" >&2
+        exit 1
+      fi
+      grep -Fq 'column "existencias" does not exist' /tmp/version-antigua-retirada.log
+      cat /tmp/version-antigua-retirada.log
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: manual
+      allow_failure: false

@@ -9,7 +9,12 @@ Código, laboratorio y prácticas del curso [GitLab CI/CD](https://certidevs.com
 | [`entorno/`](entorno) | El laboratorio: GitLab, runner, registro y los servidores de pruebas y producción |
 | [`catalogo/`](catalogo) | La aplicación del curso, una tienda de montaña en Python, sin pipeline. Es el punto de partida |
 | [`catalogo-completo/`](catalogo-completo) | La misma aplicación con el pipeline terminado: pruebas, análisis, imagen y despliegue en dos entornos |
-| [`lecciones/`](lecciones) | Los ficheros de cada lección, como quedan al final y paso a paso. Crece a medida que se renueva el curso |
+| [`lecciones/`](lecciones) | Los ficheros de cada lección, como quedan al final y paso a paso |
+| [`pipelines/`](pipelines) | Un proyecto pequeño por lección: recetas por tecnología, caché, imágenes, migraciones, Kubernetes |
+| [`despliegue/`](despliegue) | El catálogo preparado para las lecciones de despliegue y seguridad |
+| [`monorepo/`](monorepo), [`calidad/`](calidad) | Dos aplicaciones en un repositorio y otro proyecto al que llamar, para los pipelines hijos y entre proyectos |
+| [`plantillas/`](plantillas), [`inclusiones/`](inclusiones), [`ci-compartido/`](ci-compartido) | Configuración compartida entre proyectos con `include` |
+| [`componentes-ejemplo/`](componentes-ejemplo), [`componentes-python/`](componentes-python) | Componentes de CI/CD para usar y para publicar |
 
 ## Montar el laboratorio
 

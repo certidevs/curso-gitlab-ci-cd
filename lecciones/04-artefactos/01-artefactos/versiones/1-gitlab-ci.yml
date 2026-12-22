@@ -1,0 +1,17 @@
+default:
+  image: python:3.14-slim
+
+stages:
+  - build
+  - test
+
+paquete:
+  stage: build
+  script:
+    - mkdir -p dist
+    - tar -czf dist/catalogo.tar.gz catalogo
+
+entregar:
+  stage: test
+  script:
+    - ls -l dist/catalogo.tar.gz

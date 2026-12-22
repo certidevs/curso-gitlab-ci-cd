@@ -1,0 +1,59 @@
+stages:
+  - estilo
+  - pruebas
+  - empaquetar
+  - comprobar
+
+default:
+  image: $CI_REGISTRY_IMAGE/python-deps:v1
+  interruptible: true
+
+estilo:
+  stage: estilo
+  script:
+    - ruff check catalogo tests
+
+pruebas:
+  stage: pruebas
+  needs: []
+  script:
+    - python -m pytest -q
+
+empaquetar:
+  stage: empaquetar
+  needs: []
+  script:
+    - tar -czf catalogo.tar.gz catalogo requirements.txt
+  artifacts:
+    paths:
+      - catalogo.tar.gz
+    expire_in: 1 day
+
+comprobar-paquete:
+  stage: comprobar
+  needs: [empaquetar]
+  script:
+    - mkdir paquete
+    - tar -xzf catalogo.tar.gz -C paquete
+    - cd paquete
+    - >
+      python -c "from catalogo.web import app;
+      assert app.test_client().get('/salud').status_code == 200"
+
+imagen-dependencias:
+  stage: estilo
+  needs: []
+  when: manual
+  image: docker:29-cli
+  services:
+    - docker:29-dind
+  variables:
+    DOCKER_TLS_CERTDIR: /certs
+  before_script:
+    - >
+      echo "$CI_REGISTRY_PASSWORD" |
+      docker login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin
+  script:
+    - >
+      docker buildx build --push --provenance=false -f ci.Dockerfile
+      -t "$CI_REGISTRY_IMAGE/python-deps:v1" .

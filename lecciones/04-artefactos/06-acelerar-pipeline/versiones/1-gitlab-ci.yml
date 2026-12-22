@@ -1,0 +1,40 @@
+stages:
+  - estilo
+  - pruebas
+  - empaquetar
+  - comprobar
+
+default:
+  image: python:3.14-slim
+
+estilo:
+  stage: estilo
+  script:
+    - pip install -r requirements-dev.txt
+    - ruff check catalogo tests
+
+pruebas:
+  stage: pruebas
+  script:
+    - pip install -r requirements-dev.txt
+    - python -m pytest -q
+
+empaquetar:
+  stage: empaquetar
+  script:
+    - tar -czf catalogo.tar.gz catalogo requirements.txt
+  artifacts:
+    paths:
+      - catalogo.tar.gz
+    expire_in: 1 day
+
+comprobar-paquete:
+  stage: comprobar
+  script:
+    - mkdir paquete
+    - tar -xzf catalogo.tar.gz -C paquete
+    - cd paquete
+    - pip install -r requirements.txt
+    - >
+      python -c "from catalogo.web import app;
+      assert app.test_client().get('/salud').status_code == 200"

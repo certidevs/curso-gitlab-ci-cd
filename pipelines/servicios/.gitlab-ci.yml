@@ -1,0 +1,20 @@
+default:
+  image: python:3.14-slim
+
+stages:
+  - test
+
+integracion:
+  stage: test
+  image: python:3.14-slim
+  services:
+    - name: postgres:18-alpine
+      alias: bd
+  variables:
+    POSTGRES_DB: brujula
+    POSTGRES_USER: brujula
+    POSTGRES_PASSWORD: solo-para-pruebas
+    DATABASE_URL: postgresql://brujula:solo-para-pruebas@bd:5432/brujula
+  script:
+    - pip install --quiet -r requirements-dev.txt
+    - python -m pytest tests/integracion -v

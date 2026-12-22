@@ -1,0 +1,35 @@
+default:
+  image: python:3.14-slim
+
+stages:
+  - construir
+  - publicar
+
+construir:
+  stage: construir
+  script:
+    - python -m pip install --quiet build
+    - if [ -n "${CI_COMMIT_TAG:-}" ]; then export SETUPTOOLS_SCM_PRETEND_VERSION="${CI_COMMIT_TAG#v}"; fi
+    - python -m build
+  artifacts:
+    paths:
+      - dist/
+
+publicar-python:
+  stage: publicar
+  rules:
+    - if: '$CI_COMMIT_TAG'
+  script:
+    - python -m pip install --quiet twine
+    - export TWINE_USERNAME=gitlab-ci-token
+    - export TWINE_PASSWORD="$CI_JOB_TOKEN"
+    - python -m twine upload --non-interactive --repository-url "$CI_API_V4_URL/projects/$CI_PROJECT_ID/packages/pypi" dist/*.whl
+
+publicar-generico:
+  stage: publicar
+  image: curlimages/curl:8.12.1
+  rules:
+    - if: '$CI_COMMIT_TAG'
+  script:
+    - archivo="$(basename dist/*.whl)"
+    - 'curl --fail-with-body --header "JOB-TOKEN: ${CI_JOB_TOKEN}" --upload-file "dist/$archivo" "$CI_API_V4_URL/projects/$CI_PROJECT_ID/packages/generic/brujula-precios/$CI_COMMIT_TAG/$archivo"'

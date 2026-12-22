@@ -1,0 +1,27 @@
+stages: [test]
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+include:
+  - project: brujula/ci-compartido
+    ref: 1.0.0
+    file: /pruebas.yml
+
+probar:
+  extends: .pruebas-python
+  image: python:3.14-slim@sha256:f184ac0582d6fbb935f7398493e0e2dc0a378afb0ee0ce9fe9cf42529e419f76
+  script:
+    - pip install --quiet --require-hashes -r requirements-dev.lock
+    - python -m pytest --quiet
+
+avisar:
+  stage: test
+  image: alpine:3.23
+  before_script:
+    - apk add --no-cache --quiet git
+  script:
+    - git clone --quiet --branch 1.0.0 "${CI_SERVER_PROTOCOL}://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_FQDN}/brujula/ci-compartido.git"
+    - sh ci-compartido/avisar.sh "Pipeline de catalogo en marcha"

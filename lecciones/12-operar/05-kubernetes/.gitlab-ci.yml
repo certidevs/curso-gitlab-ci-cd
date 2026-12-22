@@ -1,0 +1,23 @@
+default:
+  image:
+    name: alpine/k8s:1.35.12
+    entrypoint: [""]
+
+stages:
+  - validar
+  - desplegar
+
+validar-manifiesto:
+  stage: validar
+  script:
+    - kubeconform -summary -strict -kubernetes-version 1.35.0 k8s/catalogo.yaml
+
+desplegar-k8s:
+  stage: desplegar
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+  script:
+    - export KUBECONFIG="$KUBECONFIG_CI"
+    - kubectl apply -n catalogo -f k8s/catalogo.yaml
+    - kubectl rollout status deployment/catalogo-web -n catalogo --timeout=60s
+    - kubectl get deployment,pods,service -n catalogo

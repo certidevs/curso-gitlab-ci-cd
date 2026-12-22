@@ -1,0 +1,12 @@
+stages: [test]
+
+include:
+  - template: Jobs/SAST.gitlab-ci.yml
+  - template: Jobs/Secret-Detection.gitlab-ci.yml
+
+probar:
+  stage: test
+  image: python:3.14-slim
+  script:
+    - pip install --quiet -r requirements-dev.txt
+    - python -m pytest --quiet

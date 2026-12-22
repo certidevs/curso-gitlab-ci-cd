@@ -1,0 +1,14 @@
+include:
+  - local: .gitlab/pruebas.yml
+
+default:
+  image: python:3.14-slim
+
+stages:
+  - test
+
+estilo:
+  stage: test
+  script:
+    - pip install --quiet ruff
+    - ruff check

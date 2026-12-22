@@ -1,0 +1,12 @@
+stages:
+  - probar
+
+comprobar-runner:
+  stage: probar
+  image: alpine:3.25.1
+  tags:
+    - mantenimiento
+  script:
+    - echo "Ejecutando en el runner de mantenimiento"
+    - sleep 18
+    - echo "Trabajo terminado sin cortes"

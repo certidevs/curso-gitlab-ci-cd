@@ -1,0 +1,8 @@
+from decimal import ROUND_HALF_UP, Decimal
+
+
+def precio_final(precio: Decimal, descuento: int) -> Decimal:
+    if not 0 <= descuento <= 100:
+        raise ValueError("El descuento va de 0 a 100")
+    importe = precio * (100 - descuento) / 100
+    return importe.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)

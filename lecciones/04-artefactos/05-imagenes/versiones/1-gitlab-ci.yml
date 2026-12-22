@@ -1,0 +1,8 @@
+stages:
+  - build
+
+imagen:
+  stage: build
+  image: docker:29-cli
+  script:
+    - docker info
