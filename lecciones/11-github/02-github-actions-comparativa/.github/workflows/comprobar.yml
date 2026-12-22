@@ -1,0 +1,40 @@
+name: Comprobar
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  aplicacion:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        carpeta: [catalogo, catalogo-completo]
+    services:
+      bd:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_PASSWORD: solo-para-pruebas
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    defaults:
+      run:
+        working-directory: ${{ matrix.carpeta }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check && ruff format --check
+      - run: python -m pytest
+        env:
+          DATABASE_URL: postgresql://postgres:solo-para-pruebas@localhost/postgres
+  laboratorio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: cp .env.example .env && docker compose config --quiet && docker compose build
+        working-directory: entorno
+      - run: shellcheck -e SC1091 entorno/preparar.sh entorno/servidor/arrancar.sh catalogo-completo/ci/desplegar.sh

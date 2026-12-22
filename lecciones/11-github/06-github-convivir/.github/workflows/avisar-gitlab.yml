@@ -1,0 +1,29 @@
+name: Avisar a GitLab
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  disparar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Lanzar pipeline en GitLab
+        env:
+          GITLAB_URL: ${{ vars.GITLAB_URL }}
+          GITLAB_PROJECT_ID: ${{ vars.GITLAB_PROJECT_ID }}
+          GITLAB_TRIGGER_TOKEN: ${{ secrets.GITLAB_TRIGGER_TOKEN }}
+          UPSTREAM_SHA: ${{ github.sha }}
+        run: |
+          set -eu
+          test -n "$GITLAB_URL"
+          test -n "$GITLAB_PROJECT_ID"
+          test -n "$GITLAB_TRIGGER_TOKEN"
+          curl --fail --silent --show-error --request POST \
+            --form "token=$GITLAB_TRIGGER_TOKEN" \
+            --form ref=main \
+            --form "variables[UPSTREAM_SHA]=$UPSTREAM_SHA" \
+            "$GITLAB_URL/api/v4/projects/$GITLAB_PROJECT_ID/trigger/pipeline"

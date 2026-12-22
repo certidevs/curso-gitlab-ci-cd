@@ -1,0 +1,20 @@
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_PIPELINE_SOURCE == "web"
+
+stages:
+  - test
+
+aplicacion:
+  stage: test
+  image: python:$PYTHON-slim
+  parallel:
+    matrix:
+      - PYTHON: ["3.13", "3.14"]
+  script:
+    - pip install --quiet -r requirements-dev.txt
+    - ruff check
+    - ruff format --check
+    - python -m pytest

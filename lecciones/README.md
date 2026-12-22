@@ -77,6 +77,11 @@ Cada carpeta tiene los ficheros de una lección. Si la lección cambia un ficher
 - [React, Node, .NET, Go y PHP: qué cambia en cada pipeline](10-recetas/06-receta-otros-stacks)
 
 ## 11. GitLab, GitHub y Jenkins: comparar, migrar y convivir
+- [GitLab y GitHub: qué cambia en el día a día](11-github/01-github-comparativa)
+- [GitLab CI/CD frente a GitHub Actions](11-github/02-github-actions-comparativa)
+- [GitLab CI/CD frente a Jenkins](11-github/03-jenkins-comparativa)
+- [Runners propios en GitLab y en GitHub](11-github/04-runners-comparativa)
+- [Trabajar con GitHub y GitLab a la vez](11-github/06-github-convivir)
 
 ## 12. Paquetes, infraestructura y runners en producción
 - [Publicar una biblioteca en el registro de paquetes](12-operar/01-registro-de-paquetes)

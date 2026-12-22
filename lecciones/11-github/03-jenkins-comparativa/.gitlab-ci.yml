@@ -1,0 +1,22 @@
+stages:
+  - estilo
+  - pruebas
+
+estilo:
+  stage: estilo
+  image: python:3.14-slim
+  script:
+    - pip install --quiet -r requirements-dev.txt
+    - ruff check catalogo tests
+    - ruff format --check catalogo tests
+
+pruebas:
+  stage: pruebas
+  image: python:3.14-slim
+  script:
+    - pip install --quiet -r requirements-dev.txt
+    - python -m pytest --junitxml=resultados.xml
+  artifacts:
+    when: always
+    reports:
+      junit: resultados.xml

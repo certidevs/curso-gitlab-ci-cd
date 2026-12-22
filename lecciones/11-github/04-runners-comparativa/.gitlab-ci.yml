@@ -1,0 +1,7 @@
+entrenar:
+  image: alpine:3
+  tags:
+    - linux
+    - docker
+  script:
+    - printf 'Ejecutado por %s\n' "$CI_RUNNER_DESCRIPTION"

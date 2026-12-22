@@ -1,0 +1,16 @@
+stages:
+  - guardar
+  - leer
+
+guardar:
+  stage: guardar
+  image: alpine:3
+  script:
+    - echo "listo" > /tmp/estado.txt
+    - cat /tmp/estado.txt
+
+leer:
+  stage: leer
+  image: alpine:3
+  script:
+    - cat /tmp/estado.txt

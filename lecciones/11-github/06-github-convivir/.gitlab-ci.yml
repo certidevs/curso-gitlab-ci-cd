@@ -1,0 +1,99 @@
+stages:
+  - test
+  - status
+
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+    - if: '$CI_PIPELINE_SOURCE == "trigger"'
+    - when: never
+
+comprobar:
+  stage: test
+  image: alpine:3
+  script:
+    - test -s README.md
+    - |
+      if [ -n "${UPSTREAM_SHA:-}" ]; then
+        printf 'Solicitud de GitHub para %s\n' "$UPSTREAM_SHA"
+      else
+        printf 'Cambio recibido en GitLab: %s\n' "$CI_COMMIT_SHA"
+      fi
+
+publicar_estado_ok:
+  stage: status
+  image: python:3.14-slim
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "trigger" && $UPSTREAM_SHA && $CI_COMMIT_SHA == $UPSTREAM_SHA && $GITHUB_OWNER && $GITHUB_REPO && $GITHUB_STATUS_TOKEN'
+      when: on_success
+    - when: never
+  script:
+    - |
+      python - <<'PY'
+      import json
+      import os
+      import urllib.parse
+      import urllib.request
+
+      owner = urllib.parse.quote(os.environ["GITHUB_OWNER"], safe="")
+      repo = urllib.parse.quote(os.environ["GITHUB_REPO"], safe="")
+      sha = urllib.parse.quote(os.environ["UPSTREAM_SHA"], safe="")
+      url = f"https://api.github.com/repos/{owner}/{repo}/statuses/{sha}"
+      body = {
+          "state": "success",
+          "description": "GitLab CI terminó correctamente",
+          "context": "gitlab-ci/comprobar",
+          "target_url": os.environ["CI_PIPELINE_URL"],
+      }
+      request = urllib.request.Request(
+          url,
+          data=json.dumps(body).encode(),
+          headers={
+              "Accept": "application/vnd.github+json",
+              "Authorization": f"Bearer {os.environ['GITHUB_STATUS_TOKEN']}",
+              "Content-Type": "application/json",
+          },
+          method="POST",
+      )
+      with urllib.request.urlopen(request, timeout=30) as response:
+          print(f"Estado de GitHub: HTTP {response.status}")
+      PY
+
+publicar_estado_fallo:
+  stage: status
+  image: python:3.14-slim
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "trigger" && $UPSTREAM_SHA && $CI_COMMIT_SHA == $UPSTREAM_SHA && $GITHUB_OWNER && $GITHUB_REPO && $GITHUB_STATUS_TOKEN'
+      when: on_failure
+    - when: never
+  script:
+    - |
+      python - <<'PY'
+      import json
+      import os
+      import urllib.parse
+      import urllib.request
+
+      owner = urllib.parse.quote(os.environ["GITHUB_OWNER"], safe="")
+      repo = urllib.parse.quote(os.environ["GITHUB_REPO"], safe="")
+      sha = urllib.parse.quote(os.environ["UPSTREAM_SHA"], safe="")
+      url = f"https://api.github.com/repos/{owner}/{repo}/statuses/{sha}"
+      body = {
+          "state": "failure",
+          "description": "GitLab CI encontró un fallo",
+          "context": "gitlab-ci/comprobar",
+          "target_url": os.environ["CI_PIPELINE_URL"],
+      }
+      request = urllib.request.Request(
+          url,
+          data=json.dumps(body).encode(),
+          headers={
+              "Accept": "application/vnd.github+json",
+              "Authorization": f"Bearer {os.environ['GITHUB_STATUS_TOKEN']}",
+              "Content-Type": "application/json",
+          },
+          method="POST",
+      )
+      with urllib.request.urlopen(request, timeout=30) as response:
+          print(f"Estado de GitHub: HTTP {response.status}")
+      PY

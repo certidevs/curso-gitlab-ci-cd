@@ -1,0 +1,39 @@
+jenkins:
+  systemMessage: "Jenkins local para el proyecto catalogo"
+  numExecutors: 1
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: "alumno"
+          password: "${JENKINS_PASSWORD}"
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+credentials:
+  system:
+    domainCredentials:
+      - credentials:
+          - usernamePassword:
+              scope: GLOBAL
+              id: gitlab-catalogo-read
+              username: "${GITLAB_READ_USERNAME}"
+              password: "${GITLAB_READ_TOKEN}"
+jobs:
+  - script: |
+      pipelineJob('catalogo') {
+        definition {
+          cpsScm {
+            scm {
+              git {
+                remote {
+                  url('http://gitlab.localtest.me:8929/brujula/jenkins/catalogo.git')
+                  credentials('gitlab-catalogo-read')
+                }
+                branch('*/main')
+              }
+            }
+            scriptPath('Jenkinsfile')
+          }
+        }
+      }
