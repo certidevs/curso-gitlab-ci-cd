@@ -3,6 +3,6 @@ stages:
 
 imagen:
   stage: build
-  image: docker:29-cli
+  image: docker:29.10.2-cli
   script:
     - docker info

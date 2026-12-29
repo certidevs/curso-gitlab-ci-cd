@@ -1,6 +1,7 @@
 default:
-  image: python:3.14-slim
+  image: python:3.14.11-slim
   before_script:
+    - mkdir -p informes
     - pip install --quiet -r requirements-dev.txt
 
 stages:

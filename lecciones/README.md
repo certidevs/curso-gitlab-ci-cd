@@ -29,7 +29,8 @@ Cada carpeta tiene los ficheros de una lección. Si la lección cambia un ficher
 - [Caché de dependencias](04-artefactos/03-cache)
 - [Pruebas de integración con una base de datos de verdad](04-artefactos/04-servicios)
 - [Construir y publicar imágenes de contenedor](04-artefactos/05-imagenes)
-- [Acelerar un pipeline lento](04-artefactos/06-acelerar-pipeline)
+- [Construir imágenes sin privilegios con Buildah](04-artefactos/06-buildah-rootless)
+- [Acelerar un pipeline lento](04-artefactos/07-acelerar-pipeline)
 
 ## 5. Ejecutores
 - [Tipos de ejecutor y cómo se asignan los trabajos](05-ejecutores/01-ejecutores)

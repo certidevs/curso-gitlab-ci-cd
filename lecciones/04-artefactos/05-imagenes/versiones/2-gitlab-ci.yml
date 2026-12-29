@@ -3,9 +3,9 @@ stages:
 
 imagen:
   stage: build
-  image: docker:29-cli
+  image: docker:29.10.2-cli
   services:
-    - docker:29-dind
+    - docker:29.10.2-dind
   variables:
     DOCKER_TLS_CERTDIR: /certs
     IMAGEN: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA

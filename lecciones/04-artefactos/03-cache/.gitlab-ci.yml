@@ -1,5 +1,5 @@
 default:
-  image: python:3.14-slim
+  image: python:3.14.11-slim
 
 variables:
   PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"

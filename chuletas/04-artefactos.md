@@ -23,6 +23,16 @@
 | `dependencies` | todos los previos | Limita qué artefactos descarga el trabajo (`[]` ninguno) |
 | `services:alias` | nombre de imagen | Nombre DNS con el que el trabajo alcanza el servicio |
 
+## Construir imágenes con o sin privilegios
+
+| Herramienta | Qué necesita el runner | Cuándo |
+|---|---|---|
+| `docker:dind` | `privileged = true` | Runners dedicados que ya lo permiten |
+| Buildah | `privileged = false`, `/dev/fuse` y permiso para crear espacios de nombres de usuario | Runners propios sin demonio de Docker |
+| BuildKit sin privilegios | `privileged = false` y la llamada `unshare` permitida en `seccomp` | Sustituir a `buildx` sin `docker:dind` |
+
+Buildah dentro de un trabajo: `STORAGE_DRIVER: vfs`, `BUILDAH_ISOLATION: chroot` y `BUILDAH_FORMAT: docker`. Con `--layers`, `--cache-to` guarda las capas en el registro y `--cache-from` las recupera. El trabajo completo está en [`lecciones/04-artefactos/06-buildah-rootless`](../lecciones/04-artefactos/06-buildah-rootless).
+
 ## Errores típicos
 
 | Síntoma | Causa y salida |
@@ -31,6 +41,8 @@
 | `Connection refused` a PostgreSQL | El servicio no responde en `localhost`. Usa el `alias` (por ejemplo `bd`). |
 | Pestaña *Tests* vacía | El XML JUnit no está en `artifacts:reports:junit` o falta `when: always`. |
 | `docker login` falla o expone clave | Pasa la contraseña con `--password-stdin`, nunca con `-p`. |
+| `docker:dind` no arranca y el cliente no conecta con `tcp://docker:2376` | El runner no tiene `privileged = true`. Usa Buildah o un runner que lo permita. |
+| `unshare(CLONE_NEWUSER): Operation not permitted` | El runner no deja crear espacios de nombres de usuario. Ajusta `security_opt` y `devices` en su `config.toml`. |
 
 ## Ejemplo listo para copiar
 

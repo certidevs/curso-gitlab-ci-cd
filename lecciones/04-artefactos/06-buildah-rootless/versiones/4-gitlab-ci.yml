@@ -1,0 +1,50 @@
+stages:
+  - build
+  - deploy
+
+variables:
+  IMAGEN: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
+  CACHE_REPO: $CI_REGISTRY_IMAGE/cache
+
+imagen:
+  stage: build
+  tags:
+    - sin-privilegios
+  image: quay.io/buildah/stable:v1.46.1
+  variables:
+    STORAGE_DRIVER: vfs
+    BUILDAH_ISOLATION: chroot
+    BUILDAH_FORMAT: docker
+  before_script:
+    - >
+      echo "$CI_REGISTRY_PASSWORD" |
+      buildah login --tls-verify=false
+      -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+  script:
+    - >
+      buildah build --layers --tls-verify=false
+      --cache-from "$CACHE_REPO"
+      --cache-to "$CACHE_REPO"
+      --tag "$IMAGEN" .
+    - contenedor=$(buildah from "$IMAGEN")
+    - buildah config --env "VERSION=$CI_COMMIT_SHORT_SHA" "$contenedor"
+    - buildah commit --format docker "$contenedor" "$IMAGEN"
+    - buildah rm "$contenedor"
+    - buildah push --tls-verify=false "$IMAGEN"
+
+desplegar-pruebas:
+  stage: deploy
+  tags:
+    - sin-privilegios
+  image: alpine:3.25.1
+  variables:
+    SERVIDOR: servidor-pruebas
+    VERSION: $CI_COMMIT_SHORT_SHA
+  environment:
+    name: pruebas
+    url: http://localhost:8081
+    deployment_tier: testing
+  before_script:
+    - apk add --no-cache --quiet openssh-client
+  script:
+    - sh ci/desplegar.sh

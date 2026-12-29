@@ -1,0 +1,10 @@
+stages:
+  - build
+
+imagen:
+  stage: build
+  tags:
+    - sin-privilegios
+  image: quay.io/buildah/stable:v1.46.1
+  script:
+    - buildah build --tag "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA" .
