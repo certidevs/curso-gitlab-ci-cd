@@ -22,7 +22,7 @@ imagen:
   before_script:
     - echo "$CI_REGISTRY_PASSWORD" | docker login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin
   script:
-    - docker buildx build --push --build-arg VERSION="$VERSION" --tag "$IMAGEN" .
+    - docker buildx build --push --provenance=false --build-arg VERSION="$VERSION" --tag "$IMAGEN" .
 
 paquete:
   stage: build

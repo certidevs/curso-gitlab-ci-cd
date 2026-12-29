@@ -25,7 +25,7 @@ imagen:
   before_script:
     - echo "$CI_REGISTRY_PASSWORD" | docker login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin
   script:
-    - docker buildx build --push --platform linux/amd64 --tag "$IMAGEN" .
+    - docker buildx build --push --provenance=false --platform linux/amd64 --tag "$IMAGEN" .
 
 container_scanning:
   variables:

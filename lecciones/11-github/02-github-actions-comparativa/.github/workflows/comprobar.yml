@@ -22,8 +22,8 @@ jobs:
       run:
         working-directory: ${{ matrix.carpeta }}
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.14"
       - run: pip install -r requirements-dev.txt
@@ -34,7 +34,7 @@ jobs:
   laboratorio:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - run: cp .env.example .env && docker compose config --quiet && docker compose build
         working-directory: entorno
       - run: shellcheck -e SC1091 entorno/preparar.sh entorno/servidor/arrancar.sh catalogo-completo/ci/desplegar.sh

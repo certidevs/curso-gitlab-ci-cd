@@ -74,7 +74,7 @@ imagen:
   before_script:
     - echo "$CI_REGISTRY_PASSWORD" | docker login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin
   script:
-    - docker buildx build --push
+    - docker buildx build --push --provenance=false
       --build-arg VERSION="$CI_COMMIT_SHORT_SHA"
       --cache-from "type=registry,ref=$CI_REGISTRY_IMAGE:cache"
       --cache-to "type=registry,ref=$CI_REGISTRY_IMAGE:cache,mode=max"

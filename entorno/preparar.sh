@@ -46,7 +46,7 @@ if ! docker exec gitlab-runner grep -q 'name = "laboratorio"' /etc/gitlab-runner
   RUNNER=$(api -X POST "$URL/api/v4/user/runners" -d runner_type=instance_type -d description=laboratorio \
     -d run_untagged=true | campo token)
   docker exec gitlab-runner gitlab-runner register --non-interactive --name laboratorio \
-    --url "$URL" --token "$RUNNER" --executor docker --docker-image alpine:latest \
+    --url "$URL" --token "$RUNNER" --executor docker --docker-image alpine:3.25 \
     --docker-privileged --docker-network-mode gitlab-lab \
     --docker-pull-policy if-not-present \
     --docker-volumes /cache --docker-volumes /certs/client \
