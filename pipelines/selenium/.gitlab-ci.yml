@@ -1,3 +1,9 @@
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      when: never
+    - when: always
+
 stages:
   - imagen
   - navegador
@@ -59,6 +65,7 @@ pruebas:
       when: never
     - when: on_success
 
+# Alternativa de Grid distribuido: el hub registra un nodo Chromium.
 pruebas-grid-nodos:
   stage: navegador
   image: python:3.14.11-slim-bookworm
@@ -82,7 +89,7 @@ pruebas-grid-nodos:
       variables:
         SE_JAVA_OPTS: "-Xmx256m"
     - name: selenium/node-chromium:4.55.0-20261212
-      alias: nodo-chromium
+      alias: node-chromium
       variables:
         SE_EVENT_BUS_HOST: hub
         SE_EVENT_BUS_PUBLISH_PORT: "4442"

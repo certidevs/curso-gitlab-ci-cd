@@ -42,9 +42,10 @@ resource "docker_image" "visitas" {
 }
 
 resource "docker_container" "visitas" {
-  name   = "visitas"
-  image  = docker_image.visitas.image_id
-  memory = 134217728
+  name        = "visitas"
+  image       = docker_image.visitas.image_id
+  memory      = 128
+  memory_swap = 256
 
   ports {
     internal = 80
