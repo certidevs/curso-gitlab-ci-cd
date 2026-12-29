@@ -1,0 +1,48 @@
+stages:
+  - build
+  - deploy
+
+empaquetar:
+  stage: build
+  image: alpine:3.23
+  script:
+    - mkdir -p dist
+    - printf "version=%s\n" "$CI_COMMIT_SHORT_SHA" > dist/version.txt
+  artifacts:
+    paths:
+      - dist/version.txt
+
+desplegar-pruebas:
+  stage: deploy
+  image: alpine:3.23
+  environment:
+    name: pruebas
+  resource_group: pruebas
+  script:
+    - mkdir -p estado
+    - cp dist/version.txt estado/pruebas.txt
+    - cat estado/pruebas.txt
+  artifacts:
+    paths:
+      - estado/pruebas.txt
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+desplegar-produccion:
+  stage: deploy
+  image: alpine:3.23
+  needs: [empaquetar, desplegar-pruebas]
+  environment:
+    name: produccion
+  resource_group: produccion
+  script:
+    - mkdir -p estado
+    - cp dist/version.txt estado/produccion.txt
+    - cat estado/produccion.txt
+  artifacts:
+    paths:
+      - estado/produccion.txt
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+      allow_failure: false

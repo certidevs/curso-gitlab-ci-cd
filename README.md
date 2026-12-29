@@ -1,6 +1,6 @@
 # Curso de GitLab CI/CD: laboratorio y código
 
-Código, laboratorio y prácticas del curso [GitLab CI/CD](https://certidevs.com) de CertiDevs. Con unas pocas órdenes tienes en tu ordenador un GitLab completo, con un runner, un registro de imágenes y dos servidores en los que se despliega de verdad.
+Código, laboratorio y prácticas del [curso completo de GitLab CI/CD](https://campus.certidevs.com/catalogo/cursos/certificado-completo-gitlab-ci) de CertiDevs. Con unas pocas órdenes tienes en tu ordenador un GitLab completo, con un runner, un registro de imágenes y dos servidores en los que se despliega de verdad.
 
 ## Qué hay aquí
 
@@ -15,6 +15,8 @@ Código, laboratorio y prácticas del curso [GitLab CI/CD](https://certidevs.com
 | [`monorepo/`](monorepo), [`calidad/`](calidad) | Dos aplicaciones en un repositorio y otro proyecto al que llamar, para los pipelines hijos y entre proyectos |
 | [`plantillas/`](plantillas), [`inclusiones/`](inclusiones), [`ci-compartido/`](ci-compartido) | Configuración compartida entre proyectos con `include` |
 | [`componentes-ejemplo/`](componentes-ejemplo), [`componentes-python/`](componentes-python) | Componentes de CI/CD para usar y para publicar |
+| [`practicas/`](practicas) | 16 prácticas guiadas con solución y un script que las comprueba en tu GitLab |
+| [`chuletas/`](chuletas) | Una chuleta de una página por cada módulo del curso |
 
 ## Montar el laboratorio
 

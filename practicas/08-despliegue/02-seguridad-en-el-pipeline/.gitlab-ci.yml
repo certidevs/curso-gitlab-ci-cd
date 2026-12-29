@@ -1,0 +1,16 @@
+stages:
+  - security
+
+seguridad:
+  stage: security
+  image: python:3.14-slim
+  script:
+    - pip install --quiet ruff==0.17.8
+    - ruff check --select S app.py
+
+verificar-script:
+  stage: security
+  image: alpine:3.23
+  script:
+    - grep -q '^set -eu' ci/comprobar.sh
+    - sh ci/comprobar.sh

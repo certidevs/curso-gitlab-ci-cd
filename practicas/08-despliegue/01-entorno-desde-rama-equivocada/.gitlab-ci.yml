@@ -1,0 +1,25 @@
+stages:
+  - build
+  - deploy
+
+empaquetar:
+  stage: build
+  image: alpine:3.23
+  script:
+    - mkdir -p dist
+    - printf "version=%s\n" "$CI_COMMIT_SHORT_SHA" > dist/version.txt
+  artifacts:
+    paths:
+      - dist/version.txt
+
+desplegar-pruebas:
+  stage: deploy
+  image: alpine:3.23
+  script:
+    - cat dist/version.txt
+
+desplegar-produccion:
+  stage: deploy
+  image: alpine:3.23
+  script:
+    - cat dist/version.txt

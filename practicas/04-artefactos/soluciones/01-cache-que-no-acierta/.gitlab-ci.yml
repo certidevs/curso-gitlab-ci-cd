@@ -1,0 +1,27 @@
+default:
+  image: python:3.14-slim
+
+stages:
+  - test
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+
+pruebas:
+  stage: test
+  cache:
+    key:
+      files:
+        - requirements-dev.txt
+    paths:
+      - .cache/pip
+  script:
+    - pip install --quiet -r requirements-dev.txt
+    - python -m pytest -q --junitxml=informe.xml
+  artifacts:
+    when: always
+    reports:
+      junit: informe.xml
+    paths:
+      - informe.xml
+    expire_in: 1 week

@@ -1,0 +1,25 @@
+default:
+  image: python:3.14-slim
+
+stages:
+  - test
+  - report
+
+integracion:
+  stage: test
+  services:
+    - name: postgres:18-alpine
+  variables:
+    POSTGRES_USER: brujula
+    POSTGRES_PASSWORD: solo-para-pruebas
+    POSTGRES_DB: brujula
+    DATABASE_URL: postgresql://brujula:solo-para-pruebas@localhost:5432/brujula
+  script:
+    - pip install --quiet 'psycopg[binary]'
+    - python comprobar_bd.py
+
+resumen:
+  stage: report
+  image: alpine:3.23
+  script:
+    - cat informe-bd.txt

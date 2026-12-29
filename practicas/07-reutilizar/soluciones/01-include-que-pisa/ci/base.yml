@@ -1,0 +1,4 @@
+.base-python:
+  image: python:3.14-slim
+  before_script:
+    - echo "BASE_PRECIOS_Y_PEDIDOS_OK"

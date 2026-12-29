@@ -1,0 +1,16 @@
+default:
+  image: python:3.14-slim
+
+stages:
+  - test
+
+revisar-docs:
+  stage: test
+  image: alpine:3.23
+  script:
+    - test -s docs/guia.md
+
+pruebas-api:
+  stage: test
+  script:
+    - python -c "import sys; sys.path.insert(0, 'api'); import test_calculo; test_calculo.test_descuento(); print('API ok')"

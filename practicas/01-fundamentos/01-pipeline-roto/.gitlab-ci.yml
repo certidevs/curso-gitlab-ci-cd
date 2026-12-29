@@ -1,0 +1,24 @@
+default:
+  image: python:3.14-slim
+
+stages:
+  - test
+  - build
+
+formato:
+  stage: test
+  script:
+    - echo "Resultado: comprobando sintaxis"
+    - python -m py_compile notas.py test_notas.py
+
+pruebas:
+  stage: calidad
+  script:
+    - python -c "import test_notas; test_notas.test_formatear_nota(); test_notas.test_total_notas(); open('resumen.txt', 'w').write('ok\n')"
+
+empaquetar:
+  stage: build
+  script:
+    - test -f resumen.txt
+    - mkdir -p dist
+    - tar -czf dist/notas.tar.gz notas.py resumen.txt

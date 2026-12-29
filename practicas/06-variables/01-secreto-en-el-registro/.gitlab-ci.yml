@@ -1,0 +1,12 @@
+stages:
+  - check
+
+variables:
+  ENTORNO: local
+
+desplegar-config:
+  stage: check
+  image: alpine:3.23
+  script:
+    - 'echo "Usando token: $TOKEN_API"'
+    - 'echo "ENTORNO=$ENTORNO"'

@@ -1,0 +1,13 @@
+stages:
+  - check
+
+comprobar-entorno:
+  stage: check
+  image: alpine:3.23
+  timeout: 5 minutes
+  retry:
+    max: 1
+    when: runner_system_failure
+  script:
+    - uname -m
+    - echo "ENTORNO_LISTO=ok"

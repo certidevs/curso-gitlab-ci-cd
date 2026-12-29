@@ -1,0 +1,19 @@
+include:
+  - local: ci/base.yml
+
+stages:
+  - test
+
+pruebas-precios:
+  extends: .base-python
+  stage: test
+  script:
+    - python -c "assert 100 * 1.21 == 121.0"
+
+pruebas-pedidos:
+  extends: .base-python
+  stage: test
+  before_script:
+    - echo "Preparando pedidos"
+  script:
+    - python -c "assert sum([10, 20]) == 30"

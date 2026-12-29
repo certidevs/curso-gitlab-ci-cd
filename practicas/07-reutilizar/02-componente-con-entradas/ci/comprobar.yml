@@ -1,0 +1,5 @@
+comprobar-servicio:
+  stage: test
+  image: alpine:3.23
+  script:
+    - echo "SERVICIO=sin-definir MODO=sin-definir"

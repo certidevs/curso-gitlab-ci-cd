@@ -1,0 +1,11 @@
+stages:
+  - check
+
+comprobar-entorno:
+  stage: check
+  image: alpine:3.23
+  tags:
+    - gpu-inexistente
+  script:
+    - uname -m
+    - echo "ENTORNO_LISTO=ok"

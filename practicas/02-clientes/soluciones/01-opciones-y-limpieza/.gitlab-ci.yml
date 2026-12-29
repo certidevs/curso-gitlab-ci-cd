@@ -1,0 +1,13 @@
+default:
+  image: alpine:3.23
+
+stages:
+  - test
+
+verificar:
+  stage: test
+  script:
+    - echo "Comprobando repositorio"
+    - test ! -f ajustes.env
+    - test ! -f borrador.tmp
+    - 'echo "ETIQUETA=${ETIQUETA:-sin-etiqueta}"'

@@ -39,7 +39,7 @@ api -X POST "$URL/api/v4/groups/brujula/members" -d "user_id=$LUIS" -d access_le
 echo "Personas: ana (Owner) y luis (Developer) en el grupo brujula"
 
 # Los trabajos que construyen imágenes usan docker:dind, que tiene que aceptar el registro sin TLS del laboratorio
-docker run --rm -v gitlab-lab-dind:/d alpine sh -c \
+docker run --rm -v gitlab-lab-dind:/d alpine:3.25 sh -c \
   'echo "{\"insecure-registries\":[\"gitlab.localtest.me:5050\"]}" > /d/daemon.json'
 
 if ! docker exec gitlab-runner grep -q 'name = "laboratorio"' /etc/gitlab-runner/config.toml 2>/dev/null; then

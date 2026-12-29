@@ -1,0 +1,10 @@
+stages:
+  - release
+
+consultar-glab:
+  stage: release
+  image: registry.gitlab.com/gitlab-org/cli:v1.140.0
+  variables:
+    GITLAB_TOKEN: $TOKEN_INEXISTENTE
+  script:
+    - glab api "projects/$CI_PROJECT_ID/pipelines/$CI_PIPELINE_ID/jobs" > trabajos.json

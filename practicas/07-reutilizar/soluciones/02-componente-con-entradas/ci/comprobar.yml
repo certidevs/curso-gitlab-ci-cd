@@ -1,0 +1,18 @@
+spec:
+  inputs:
+    servicio:
+      type: string
+      description: "Nombre del servicio a comprobar"
+    modo:
+      type: string
+      default: basico
+      options:
+        - basico
+        - estricto
+      description: "Nivel de comprobación"
+---
+"comprobar-$[[ inputs.servicio ]]":
+  stage: test
+  image: alpine:3.23
+  script:
+    - 'echo "SERVICIO=$[[ inputs.servicio ]] MODO=$[[ inputs.modo ]]"'

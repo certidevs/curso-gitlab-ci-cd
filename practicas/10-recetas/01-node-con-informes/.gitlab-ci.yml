@@ -1,0 +1,8 @@
+stages:
+  - test
+
+pruebas:
+  stage: test
+  image: node:26.15.1-bookworm-slim
+  script:
+    - node --test envio.test.mjs

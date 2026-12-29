@@ -1,0 +1,39 @@
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+default:
+  image: python:3.14-slim
+
+stages:
+  - test
+
+revisar-docs:
+  stage: test
+  image: alpine:3.23
+  script:
+    - test -s docs/guia.md
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        paths:
+          - docs/**/*
+        compare_to: refs/heads/main
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      changes:
+        - docs/**/*
+
+pruebas-api:
+  stage: test
+  script:
+    - python -c "import sys; sys.path.insert(0, 'api'); import test_calculo; test_calculo.test_descuento(); print('API ok')"
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        paths:
+          - api/**/*
+        compare_to: refs/heads/main
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      changes:
+        - api/**/*

@@ -1,0 +1,12 @@
+include:
+  - local: ci/comprobar.yml
+    inputs:
+      servicio: api
+      modo: estricto
+  - local: ci/comprobar.yml
+    inputs:
+      servicio: web
+      modo: basico
+
+stages:
+  - test

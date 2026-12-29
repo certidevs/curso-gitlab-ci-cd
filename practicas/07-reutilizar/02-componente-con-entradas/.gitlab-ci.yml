@@ -1,0 +1,5 @@
+include:
+  - local: ci/comprobar.yml
+
+stages:
+  - test

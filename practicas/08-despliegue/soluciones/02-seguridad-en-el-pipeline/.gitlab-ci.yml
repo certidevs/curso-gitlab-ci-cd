@@ -1,0 +1,21 @@
+stages:
+  - security
+
+seguridad:
+  stage: security
+  image: python:3.14-slim
+  script:
+    - pip install --quiet ruff==0.17.8
+    - ruff check --select S --output-format=json --output-file=informe-seguridad.json app.py
+  artifacts:
+    when: always
+    paths:
+      - informe-seguridad.json
+    expire_in: 1 week
+
+verificar-script:
+  stage: security
+  image: alpine:3.23
+  script:
+    - grep -q '^set -eu' ci/comprobar.sh
+    - sh ci/comprobar.sh

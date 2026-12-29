@@ -1,0 +1,10 @@
+stages:
+  - test
+
+validar-github:
+  stage: test
+  image:
+    name: rhysd/actionlint:1.7.12
+    entrypoint: [""]
+  script:
+    - actionlint .github/workflows/ci.yml

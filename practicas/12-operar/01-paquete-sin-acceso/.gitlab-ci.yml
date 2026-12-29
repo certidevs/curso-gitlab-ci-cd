@@ -1,0 +1,15 @@
+stages:
+  - publish
+
+publicar-paquete:
+  stage: publish
+  image: alpine:3.23
+  before_script:
+    - apk add --no-cache --quiet curl
+  script:
+    - mkdir -p dist
+    - tar -czf dist/utilidades-1.0.0.tar.gz utilidades
+    - >
+      curl --header "JOB-TOKEN: $CI_JOB_TOKEN"
+      --upload-file dist/utilidades-1.0.0.tar.gz
+      "$CI_API_V4_URL/projects/$CI_PROJECT_ID/packages/generic/utilidades/1.0.0/utilidades-1.0.0.tar.gz"

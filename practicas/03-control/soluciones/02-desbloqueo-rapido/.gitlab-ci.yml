@@ -1,0 +1,42 @@
+default:
+  image: alpine:3.23
+
+stages:
+  - check
+  - build
+  - publish
+
+compilar:
+  stage: check
+  script:
+    - mkdir -p out
+    - cp README-app.txt out/app.txt
+  artifacts:
+    paths:
+      - out/app.txt
+
+estilo-lento:
+  stage: check
+  script:
+    - sleep 20
+    - echo "Revisión de estilo completa"
+
+empaquetar:
+  stage: build
+  needs: [compilar]
+  script:
+    - test -f out/app.txt
+    - tar -czf app.tar.gz out/app.txt
+  artifacts:
+    paths:
+      - app.tar.gz
+
+publicar:
+  stage: publish
+  needs: [empaquetar, estilo-lento]
+  script:
+    - test -f app.tar.gz
+    - echo "Paquete listo para publicar"
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual

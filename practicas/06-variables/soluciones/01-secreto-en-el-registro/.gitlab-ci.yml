@@ -1,0 +1,20 @@
+spec:
+  inputs:
+    entorno:
+      type: string
+      default: pruebas
+      options:
+        - pruebas
+        - produccion
+      description: "Entorno objetivo del despliegue"
+---
+stages:
+  - check
+
+desplegar-config:
+  stage: check
+  image: alpine:3.23
+  script:
+    - test -n "${TOKEN_API:-}"
+    - echo "Credencial configurada sin mostrar su valor"
+    - 'echo "ENTORNO=$[[ inputs.entorno ]]"'

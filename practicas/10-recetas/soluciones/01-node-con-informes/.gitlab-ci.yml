@@ -1,0 +1,17 @@
+stages:
+  - test
+
+pruebas:
+  stage: test
+  image: node:26.15.1-bookworm-slim
+  script:
+    - mkdir -p reports
+    - node --test --experimental-test-coverage --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=reports/junit.xml envio.test.mjs
+  coverage: '/all files\s*\|\s*([0-9]+(?:\.[0-9]+)?)/'
+  artifacts:
+    when: always
+    reports:
+      junit: reports/junit.xml
+    paths:
+      - reports/junit.xml
+    expire_in: 1 week
