@@ -1,14 +1,13 @@
 from pathlib import Path
 
 
-def test_component_template_exists():
+def test_la_plantilla_existe():
     assert Path("templates/pruebas.yml").is_file()
 
 
-def test_project_readme_exists():
+def test_el_readme_existe():
     assert Path("README.md").is_file()
 
 
-def test_component_declares_its_version():
-    template = Path("templates/pruebas.yml").read_text()
-    assert "component:" in template
+def test_la_plantilla_tiene_descripcion():
+    assert "description:" in Path("templates/pruebas.yml").read_text()
